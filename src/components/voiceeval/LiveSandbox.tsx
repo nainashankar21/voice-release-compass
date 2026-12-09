@@ -82,7 +82,7 @@ export function LiveSandbox() {
   const [recording, setRecording] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [transcript, setTranscript] = useState("");
-  const [result, setResult] = useState<WerResult | null>(null);
+  const [result, setResult] = useState<WerResult | null>(null);\n  const [provisionalResult, setProvisionalResult] = useState<WerResult | null>(null);\n  const [isFinalResult, setIsFinalResult] = useState(false);
   const [latency, setLatency] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
@@ -181,7 +181,7 @@ export function LiveSandbox() {
     startTimeRef.current = performance.now();
     simulationTimerRef.current = window.setTimeout(() => {
       setTranscript(selected.simulated);
-      setResult(calculateWer(selected.prompt, selected.simulated));
+      setResult(calculateWer(selected.prompt, selected.simulated));\n      setIsFinalResult(true);
       setLatency(selected.latency);
       setElapsed(selected.latency);
       setSimulating(false);
@@ -273,7 +273,7 @@ export function LiveSandbox() {
                 <h4 className="text-[11px] font-medium">3. Browser recognition result</h4>
                 <span className="flex items-center gap-2"><span className="font-mono text-[9px] text-muted-foreground">WER = (S + D + I) / N</span>{result && <button type="button" onClick={resetResult} className="focus-ring rounded border px-2 py-1 text-[9px] font-medium text-info hover:bg-info-soft">Reset result</button>}</span>
               </div>
-              {result ? (
+              {result || provisionalResult ? (
                 <>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-lg border bg-card p-4">
@@ -288,7 +288,7 @@ export function LiveSandbox() {
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
-                    {[["Substitutions", result.substitutions, "text-warning"], ["Deletions", result.deletions, "text-destructive"], ["Insertions", result.insertions, "text-success"]].map(([label, value, color]) => (
+                    {([["Substitutions", (result ?? provisionalResult)!.substitutions, "text-warning"], ["Deletions", (result ?? provisionalResult)!.deletions, "text-destructive"], ["Insertions", (result ?? provisionalResult)!.insertions, "text-success"]] as const).map(([label, value, color]) => (
                       <div key={String(label)} className="rounded-md border bg-card px-3 py-2 text-center">
                         <span className={`font-mono text-[14px] font-semibold ${color}`}>{value}</span>
                         <span className="ml-1.5 text-[9px] text-muted-foreground">{label}</span>
@@ -296,14 +296,14 @@ export function LiveSandbox() {
                     ))}
                   </div>
                   <div className="mt-3 rounded-lg border bg-card p-3.5">
-                    <p className="font-mono text-[9px] tracking-wider text-muted-foreground">RECOGNIZED TRANSCRIPT</p>
+                    <p className="font-mono text-[9px] tracking-wider text-muted-foreground">RECOGNIZED TRANSCRIPT · {isFinalResult ? "FINAL" : "PROVISIONAL"}</p>
                     <p className="mt-2 font-mono text-[11px] leading-6">“{transcript}”</p>
                   </div>
                 </>
               ) : (
                 <div className="mt-4 rounded-lg border border-dashed bg-card px-4 py-8 text-center">
                   <AudioLines className={`mx-auto size-6 ${simulating ? "animate-record-pulse text-info" : "text-muted-foreground"}`} />
-                  <p className="mt-3 text-[12px] font-medium">{simulating ? "Scoring acoustic and linguistic errors…" : recording ? "Speak naturally — interim words are scored as they arrive." : "Ready for a voice sample"}</p>
+                  <p className="mt-3 text-[12px] font-medium">{simulating ? "Scoring acoustic and linguistic errors…" : recording ? "Speak naturally — interim words appear provisionally; final WER is set only from finalized recognition results." : "Ready for a voice sample"}</p>
                   <p className="mx-auto mt-1 max-w-sm text-[10px] leading-4 text-muted-foreground">Your WER, edit counts, recognized transcript, and turnaround latency will appear here.</p>
                 </div>
               )}
