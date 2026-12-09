@@ -187,7 +187,7 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
           <section>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-mono text-[9px] font-semibold tracking-[0.12em] text-muted-foreground">GROUND TRUTH</h3>
-              <span className="font-mono text-[9px] text-muted-foreground">HUMAN VERIFIED</span>
+              <span className="font-mono text-[9px] text-muted-foreground">REFERENCE TEXT</span>
             </div>
             <p className="rounded-lg border bg-background p-3.5 font-mono text-[11px] leading-6">{evalCase.groundTruth}</p>
           </section>
@@ -216,7 +216,7 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
             <div className="flex items-center gap-2 border-b bg-background px-3.5 py-3">
               <Clock3 className="size-3.5 text-muted-foreground" />
               <h3 className="text-[11px] font-semibold">Latency breakdown</h3>
-              <span className="ml-auto font-mono text-[9px] text-muted-foreground">TIME-TO-FIRST-AUDIO</span>
+              <span className="ml-auto font-mono text-[9px] text-muted-foreground">PROBE TIMING</span>
             </div>
             <div className="grid sm:grid-cols-2">
               {[
@@ -228,11 +228,12 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
                   <dl className="mt-3 space-y-2 text-[10px]">
                     <div className="flex justify-between gap-3"><dt className="text-muted-foreground">VAD Endpointing</dt><dd className="font-mono">{model.vad} ms</dd></div>
                     <div className="flex justify-between gap-3"><dt className="text-muted-foreground">ASR / LLM Inference</dt><dd className="font-mono">{model.inference} ms</dd></div>
-                    <div className="flex justify-between gap-3 border-t pt-2 font-medium"><dt>Total p95 TTFA</dt><dd className="font-mono font-semibold">{model.total} ms</dd></div>
+                    <div className="flex justify-between gap-3 border-t pt-2 font-medium"><dt>Probe TTFA</dt><dd className="font-mono font-semibold">{model.total} ms</dd></div>
                   </dl>
                 </div>
               ))}
             </div>
+            <p className="border-t px-3.5 py-2.5 text-[10px] leading-4 text-muted-foreground">Illustrative per-probe fixture timing (VAD endpointing + inference). This is not a percentile measurement; checkpoint-level p95 TTFA is shown in the release gate.</p>
           </section>
         </div>
 
