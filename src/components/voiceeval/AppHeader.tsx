@@ -65,7 +65,7 @@ export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProp
                 key={tab.id}
                 type="button"
                 id={`tab-${tab.id}`}
-                ref={(node) => { tabRefs.current[tab.id] = node ?? undefined; }}
+                ref={(node) => { if (node) tabRefs.current[tab.id] = node; else delete tabRefs.current[tab.id]; }}
                 role="tab"
                 aria-selected={active}
                 aria-controls="workspace-panel"
