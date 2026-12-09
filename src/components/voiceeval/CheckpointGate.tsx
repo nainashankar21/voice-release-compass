@@ -73,6 +73,8 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
   );
   const failedRules = rules.filter((rule) => !rule.passed);
   const passed = failedRules.length === 0;
+  const latencyHeadroom = maxLatency - CANDIDATE_P95;
+  const latencyWithinBudget = latencyHeadroom >= 0;
 
   return (
     <div className="space-y-5">
@@ -113,8 +115,8 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
                 </h3>
                 <p className="mt-1.5 text-[12px] leading-5 text-muted-foreground">
                   {passed
-                    ? "The candidate meets every release rule. Threshold changes are evaluated instantly."
-                    : "Promotion is stopped until the failing threshold is resolved or the release policy changes."}
+                    ? `All ${rules.length} release rules pass. Candidate p95 TTFA is ${CANDIDATE_P95} ms, ${latencyHeadroom} ms inside the ${maxLatency} ms budget; the worst slice WER regression is within the configured limit.`
+                    : `Promotion is blocked by ${failedRules.length} of ${rules.length} release rules. ${failedRules.map((rule) => rule.detail).join(". ")}.`}
                 </p>
               </div>
             </div>
@@ -141,6 +143,22 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
                 <p className="mt-0.5 text-[11px] text-muted-foreground">Adjust the demo policy to see how the release decision changes. Changes are temporary and reset on refresh.</p>
               </div>
               <span className="rounded border bg-card px-2 py-1 font-mono text-[9px] text-muted-foreground">POLICY 04</span>
+            </div>
+
+            <div className="mb-5 rounded-lg border bg-background/80 p-3" aria-live="polite">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-medium">Candidate p95 TTFA</span>
+                <span className="font-mono text-[12px] font-semibold">{CANDIDATE_P95} ms</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-3 text-[10px] text-muted-foreground">
+                <span>Configured maximum</span>
+                <span className="font-mono font-medium text-foreground">{maxLatency} ms</span>
+              </div>
+              <div className={`mt-2 rounded-md px-2.5 py-2 text-[10px] font-medium ${latencyWithinBudget ? "bg-success-soft text-success" : "bg-diff-delete text-destructive"}`}>
+                {latencyWithinBudget
+                  ? `${latencyHeadroom} ms of headroom · within budget`
+                  : `${Math.abs(latencyHeadroom)} ms over budget · latency rule fails`}
+              </div>
             </div>
 
             <div className="space-y-6">
