@@ -117,7 +117,9 @@ function Waveform({ evalCase }: { evalCase: EvalCase }) {
 }
 
 export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, review, onUpdateReview, onClose }: TranscriptDrawerProps) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);\n  const currentReview: ProbeReview = review ?? { category: "", status: "Needs review", owner: "", note: "", disposition: "" };\n  const patchReview = (patch: Partial<ProbeReview>) => { if (evalCase) onUpdateReview(evalCase.id, { ...currentReview, ...patch }); };
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const currentReview: ProbeReview = review ?? { category: "", status: "Needs review", owner: "", note: "", disposition: "" };
+  const patchReview = (patch: Partial<ProbeReview>) => { if (evalCase) onUpdateReview(evalCase.id, { ...currentReview, ...patch }); };
 
   useEffect(() => {
     if (!evalCase) return;
