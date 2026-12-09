@@ -200,7 +200,7 @@ export function LiveSandbox() {
         </div>
         <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Hear the failure. Score it immediately.</h2>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-          Try browser speech recognition against a reference prompt. This is a diagnostic of your browser's recognition service—not a test of the selected candidate checkpoint or David AI model.
+          Try browser speech recognition against a reference prompt. This is a diagnostic of your browser's recognition service—not a test of the selected candidate checkpoint or David AI model. The simulated option shows a preset transcript and latency example without capturing speech.
         </p>
       </div>
 
@@ -271,7 +271,7 @@ export function LiveSandbox() {
             <div className="rounded-xl border bg-background p-4 sm:p-5">
               <div className="flex items-center justify-between">
                 <h4 className="text-[11px] font-medium">3. Browser recognition result</h4>
-                <span className="font-mono text-[9px] text-muted-foreground">WER = (S + D + I) / N</span>
+                <span className="flex items-center gap-2"><span className="font-mono text-[9px] text-muted-foreground">WER = (S + D + I) / N</span>{result && <button type="button" onClick={resetResult} className="focus-ring rounded border px-2 py-1 text-[9px] font-medium text-info hover:bg-info-soft">Reset result</button>}</span>
               </div>
               {result ? (
                 <>
@@ -342,10 +342,12 @@ export function LiveSandbox() {
             })}
           </div>
           <div className="border-t bg-background p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <Gauge className="size-3.5 text-muted-foreground" />
+            <div className="mb-3 flex flex-col items-start gap-2">
+              <div className="flex items-center gap-2">
+                <Gauge className="size-3.5 text-muted-foreground" />
               <h4 className="text-[11px] font-semibold">Illustrative platform SLA targets</h4>
-              <p className="mb-3 text-[10px] leading-4 text-muted-foreground">Example product targets only—not measurements from this prototype or a live platform.</p>
+              </div>
+              <p className="text-[10px] leading-4 text-muted-foreground">Example product targets only—not measurements from this prototype or a live platform.</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg border bg-card p-3">
