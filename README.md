@@ -42,7 +42,7 @@ npm run dev
 
 ## Prototype scope and data disclosures
 
-This repository is a client-side product prototype. Its checkpoint comparisons, aggregate KPI cards, slice summaries, 650 represented sample counts, and 12 detailed probes are illustrative local fixtures; they are not the output of live model evaluations or a connected evaluation dataset. The aggregate KPI cards are separately authored illustrative values and are not calculated from the displayed slice rows. No statistical confidence intervals are calculated.
+This repository is a client-side product prototype. Its checkpoint comparisons, aggregate KPI cards, slice summaries, 650 represented sample counts, and 12 detailed probes are illustrative local fixtures; they are not the output of live model evaluations or a connected evaluation dataset. The sample-weighted slice WER summary is calculated from the displayed slice WER values and represented sample counts. It is a slice-weighted estimate, not exact corpus-level WER, because per-utterance reference-word totals are not available. Turn-taking, diarization, and p95 TTFA KPI values remain separately authored illustrative fixtures. No statistical confidence intervals are calculated.
 
 The Live Sandbox has two distinct paths:
 
