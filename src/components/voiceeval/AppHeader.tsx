@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { AudioWaveform, Database, GitCompareArrows, ListChecks, Mic2 } from "lucide-react";
 
 import { BASELINE, CANDIDATE } from "@/data/eval-data";
@@ -61,9 +62,26 @@ export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProp
               <button
                 key={tab.id}
                 type="button"
+                id={`tab-${tab.id}`}
+                ref={(node) => { tabRefs.current[tab.id] = node ?? undefined; }}
                 role="tab"
                 aria-selected={active}
+                aria-controls="workspace-panel"
+                tabIndex={active ? 0 : -1}
                 onClick={() => onTabChange(tab.id)}
+                onKeyDown={(event) => {
+                  const currentIndex = tabs.findIndex((item) => item.id === tab.id);
+                  let nextIndex = currentIndex;
+                  if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+                  else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                  else if (event.key === "Home") nextIndex = 0;
+                  else if (event.key === "End") nextIndex = tabs.length - 1;
+                  else return;
+                  event.preventDefault();
+                  const nextTab = tabs[nextIndex]!;
+                  onTabChange(nextTab.id);
+                  tabRefs.current[nextTab.id]?.focus();
+                }}
                 className={`focus-ring relative flex shrink-0 items-center gap-2 pb-3 pt-1 text-[12px] font-medium transition-colors ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 <Icon className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
