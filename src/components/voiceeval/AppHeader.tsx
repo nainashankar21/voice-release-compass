@@ -1,14 +1,14 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { AudioWaveform, Database, GitCompareArrows, ListChecks, Mic2 } from "lucide-react";
 
-import { BASELINE, CANDIDATE } from "@/data/eval-data";
+import { BASELINE, CANDIDATE, evalCases } from "@/data/eval-data";
 
 export type WorkspaceTab = "checkpoint" | "runs" | "sandbox";
 
 interface AppHeaderProps {
   activeTab: WorkspaceTab;
   onTabChange: (tab: WorkspaceTab) => void;
-  queuedCount: number;
+  queuedCases: Set<string>;\n  onToggleQueued: (id: string) => void;
 }
 
 const tabs = [
@@ -49,10 +49,44 @@ export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProp
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2" title="Simulated curation queue count; local prototype state only">
-            <Database className="size-3.5 text-info" strokeWidth={1.8} aria-hidden="true" />
-            <span className="hidden text-[11px] text-muted-foreground xl:inline">Simulated Curation</span>
-            <span className="font-mono text-[11px] font-semibold" data-testid="curation-count">{queuedCount}</span>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setQueueOpen((open) => !open)}
+              aria-expanded={queueOpen}
+              aria-controls="simulated-queue-panel"
+              className="focus-ring flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 hover:bg-secondary"
+              title="Open simulated queue; local prototype state only"
+            >
+              <Database className="size-3.5 shrink-0 text-info" strokeWidth={1.8} aria-hidden="true" />
+              <span className="text-[11px] text-muted-foreground">Simulated Queue</span>
+              <span className="font-mono text-[11px] font-semibold" data-testid="curation-count">{queuedCases.size}</span>
+            </button>
+            {queueOpen && (
+              <div id="simulated-queue-panel" className="absolute right-0 top-full z-50 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-lg border bg-card p-3 shadow-xl" role="region" aria-label="Simulated queue contents">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h2 className="text-[12px] font-semibold">Simulated Queue <span className="font-mono text-muted-foreground">({queuedItems.length})</span></h2>
+                  <button type="button" onClick={() => setQueueOpen(false)} className="focus-ring rounded px-2 py-1 text-[10px] text-muted-foreground hover:text-foreground">Close</button>
+                </div>
+                <p className="mb-3 text-[10px] leading-4 text-muted-foreground">Local prototype state only. These probes are not submitted to a real dataset or training pipeline.</p>
+                {queuedItems.length === 0 ? (
+                  <p className="rounded-md border border-dashed p-4 text-center text-[11px] text-muted-foreground">No probes queued yet. Open a probe in Eval Runs and choose “Add to simulated curation queue.”</p>
+                ) : (
+                  <ul className="max-h-72 space-y-2 overflow-y-auto">
+                    {queuedItems.map((item) => (
+                      <li key={item.id} className="flex items-start gap-2 rounded-md border bg-background p-2.5">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-mono text-[9px] text-info">{item.id}</p>
+                          <p className="text-[11px] font-medium">{item.title}</p>
+                          <p className="mt-1 text-[9px] text-muted-foreground">{item.slice} · Candidate WER {item.candidateWer.toFixed(1)}%</p>
+                        </div>
+                        <button type="button" onClick={() => onToggleQueued(item.id)} className="focus-ring shrink-0 rounded border px-2 py-1 text-[9px] text-muted-foreground hover:text-destructive">Remove</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
