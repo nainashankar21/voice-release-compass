@@ -8,25 +8,16 @@ interface TranscriptDrawerProps {
   evalCase: EvalCase | null;
   isQueued: boolean;
   onToggleQueued: (id: string) => void;
+  review?: ProbeReview;
+  onUpdateReview: (id: string, review: ProbeReview) => void;
   onClose: () => void;
 }
 
 function TranscriptDiff({ reference, hypothesis }: { reference: string; hypothesis: string }) {
   const parts = useMemo(() => diffWords(reference, hypothesis), [reference, hypothesis]);
-
   return (
     <p className="whitespace-pre-wrap font-mono text-[11px] leading-6 tracking-[-0.015em]">
-      {parts.map((part, index) => {
-        const next = parts[index + 1];
-        const numericPunctuation = /^[.:]$/.test(part.text) && Boolean(next && /^\d/.test(next.text));
-        const noSpaceAfter = !next || /^[,.!?;:)%\]}]/.test(next.text) || /^[—–-]/.test(part.text) || /[(/[{]$/.test(part.text) || numericPunctuation;
-        return (
-          <span key={`${part.text}-${index}`}>
-            <DiffToken part={part} />
-            {noSpaceAfter ? "" : " "}
-          </span>
-        );
-      })}
+      {parts.map((part, index) => <DiffToken key={`${part.text}-${index}`} part={part} />)}
     </p>
   );
 }
@@ -214,6 +205,41 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, review, o
             </div>
           </section>
 
+
+          <section className="rounded-lg border bg-background p-4" aria-labelledby="review-heading">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 id="review-heading" className="text-[11px] font-semibold">Failure review</h3>
+              <span className="rounded-full border px-2 py-1 font-mono text-[9px]">{currentReview.status}</span>
+            </div>
+            <p className="mb-3 text-[10px] leading-4 text-muted-foreground">Local session state only. No reviewer, issue tracker, dataset, or training system is connected.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-[10px] font-medium">Failure category
+                <select value={currentReview.category} onChange={(event) => patchReview({ category: event.target.value as FailureCategory | "" })} className="focus-ring h-9 w-full rounded-md border bg-card px-2 text-[11px]">
+                  <option value="">Unclassified</option>
+                  {(["Recognition / transcription", "Endpointing / latency", "Barge-in / turn-taking", "Speaker attribution", "Entity / number accuracy", "Multilingual / code-switching"] as FailureCategory[]).map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1 text-[10px] font-medium">Review status
+                <select value={currentReview.status} onChange={(event) => patchReview({ status: event.target.value as ReviewStatus })} className="focus-ring h-9 w-full rounded-md border bg-card px-2 text-[11px]">
+                  {(["Needs review", "In review", "Reviewed"] as ReviewStatus[]).map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1 text-[10px] font-medium sm:col-span-2">Owner (optional)
+                <input value={currentReview.owner} onChange={(event) => patchReview({ owner: event.target.value })} placeholder="Add an investigation owner" className="focus-ring h-9 w-full rounded-md border bg-card px-3 text-[11px]" />
+              </label>
+              <label className="space-y-1 text-[10px] font-medium sm:col-span-2">Reviewer note
+                <textarea value={currentReview.note} onChange={(event) => patchReview({ note: event.target.value })} placeholder="What happened? What should be checked next?" rows={3} className="focus-ring w-full resize-y rounded-md border bg-card px-3 py-2 text-[11px]" />
+              </label>
+              <label className="space-y-1 text-[10px] font-medium sm:col-span-2">Disposition
+                <select value={currentReview.disposition} onChange={(event) => patchReview({ disposition: event.target.value as ReviewDisposition })} className="focus-ring h-9 w-full rounded-md border bg-card px-2 text-[11px]">
+                  <option value="">No disposition yet</option>
+                  <option value="Investigate further">Investigate further</option>
+                  <option value="Add to simulated curation queue">Add to simulated curation queue</option>
+                  <option value="Accepted limitation">Accepted limitation</option>
+                </select>
+              </label>
+            </div>
+          </section>
           <section className="rounded-lg border">
             <div className="flex items-center gap-2 border-b bg-background px-3.5 py-3">
               <Clock3 className="size-3.5 text-muted-foreground" />
