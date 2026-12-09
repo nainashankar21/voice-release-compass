@@ -29,12 +29,15 @@ export function EvalRuns({ onInspect, reviews }: EvalRunsProps) {
       if (normalizedQuery && !`${item.id} ${item.title} ${item.groundTruth} ${item.baseline} ${item.candidate} ${item.language}`.toLocaleLowerCase().includes(normalizedQuery)) return false;
       return true;
     });
-    const score = (item: EvalCase) => ({
-      regression: item.candidateWer - item.baselineWer,
-      candidateWer: item.candidateWer,
-      duration: item.duration,
-      latency: item.candidateVad + item.candidateInference,
-    }[sortMode]);
+    const score = (item: EvalCase): number => {
+      switch (sortMode) {
+        case "regression": return item.candidateWer - item.baselineWer;
+        case "candidateWer": return item.candidateWer;
+        case "duration": return item.duration;
+        case "latency": return item.candidateVad + item.candidateInference;
+        default: return 0;
+      }
+    };
     return [...filtered].sort((a, b) => sortMode === "default"
       ? evalCases.indexOf(a) - evalCases.indexOf(b)
       : score(b) - score(a) || a.id.localeCompare(b.id));
