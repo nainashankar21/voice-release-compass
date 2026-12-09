@@ -58,7 +58,7 @@ function Index() {
       </main>
       <footer className="mx-auto flex max-w-[1440px] flex-col gap-1 px-4 pb-6 pt-2 font-mono text-[9px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <span>VOICEEVAL STUDIO · CLIENT-SIDE EVALUATION WORKBENCH</span>
-        <span>650 EVAL SAMPLES · 12 ADVERSARIAL PROBES · SCHEMA V4</span>
+        <span>650 REPRESENTED FIXTURE SAMPLES · 12 EXAMPLE PROBES · SCHEMA V4</span>
       </footer>
       <TranscriptDrawer
         evalCase={selectedCase}
