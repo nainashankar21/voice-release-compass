@@ -159,7 +159,7 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <button type="button" className="animate-overlay-in absolute inset-0 h-full w-full cursor-default bg-foreground/25 backdrop-blur-[1px]" onClick={onClose} aria-label="Close transcript inspector" />
+      <button type="button" className="animate-overlay-in absolute inset-0 h-full w-full cursor-default bg-foreground/25 backdrop-blur-[1px]" onClick={onClose} aria-label="Close transcript inspector" tabIndex={-1} />
       <aside className="animate-drawer-in drawer-shadow absolute inset-y-0 right-0 flex w-full max-w-[580px] flex-col border-l bg-card">
         <div className="flex items-start gap-3 border-b px-5 py-4">
           <div className="min-w-0 flex-1">
