@@ -8,7 +8,7 @@ interface TranscriptDrawerProps {
   evalCase: EvalCase | null;
   isQueued: boolean;
   onToggleQueued: (id: string) => void;
-  review?: ProbeReview;
+  review: ProbeReview | undefined;
   onUpdateReview: (id: string, review: ProbeReview) => void;
   onClose: () => void;
 }
