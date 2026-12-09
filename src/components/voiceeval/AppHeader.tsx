@@ -18,6 +18,8 @@ const tabs = [
 ];
 
 export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProps) {
+  const tabRefs = useRef<Partial<Record<WorkspaceTab, HTMLButtonElement>>>({});
+
   return (
     <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-md">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
