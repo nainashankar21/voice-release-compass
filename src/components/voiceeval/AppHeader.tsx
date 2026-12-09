@@ -46,9 +46,9 @@ export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProp
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2" title="Test cases queued for training curation">
+          <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2" title="Simulated curation queue count; local prototype state only">
             <Database className="size-3.5 text-info" strokeWidth={1.8} aria-hidden="true" />
-            <span className="hidden text-[11px] text-muted-foreground xl:inline">Queued for Curation</span>
+            <span className="hidden text-[11px] text-muted-foreground xl:inline">Simulated Curation</span>
             <span className="font-mono text-[11px] font-semibold" data-testid="curation-count">{queuedCount}</span>
           </div>
         </div>
