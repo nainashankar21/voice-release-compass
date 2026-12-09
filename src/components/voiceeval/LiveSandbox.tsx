@@ -352,7 +352,7 @@ export function LiveSandbox() {
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg border bg-card p-3">
                 <Gauge className="size-3.5 text-info" />
-                <p className="mt-2 font-mono text-[13px] font-semibold">&lt;650 ms</p>
+                <p className="mt-2 font-mono text-[13px] font-semibold">≤650 ms</p>
                 <p className="mt-1 text-[9px] leading-3 text-muted-foreground">p95 turnaround</p>
               </div>
               <div className="rounded-lg border bg-card p-3">
