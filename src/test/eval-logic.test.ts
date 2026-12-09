@@ -74,14 +74,16 @@ describe("word error rate", () => {
     expect(calculateWer("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday").wer).toBe(0);
   });
 
-  it("uses WER normalization so punctuation and case-only differences are not highlighted", () => {
-    expect(diffWords("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday")).toEqual([
-      { text: "wait", type: "equal" },
-      { text: "actually", type: "equal" },
-      { text: "switch", type: "equal" },
-      { text: "to", type: "equal" },
-      { text: "tuesday", type: "equal" },
-    ]);
+  it("aligns normalized words while preserving the original candidate casing and punctuation", () => {
+    const parts = diffWords("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday");
+    expect(parts.every((part) => part.type === "equal")).toBe(true);
+    expect(parts.map((part) => part.text).join("")).toBe("wait actually switch to tuesday");
+  });
+
+  it("keeps meaningful numeric and identifier distinctions", () => {
+    expect(calculateWer("The reading is 38.6", "The reading is 38").wer).toBeGreaterThan(0);
+    expect(calculateWer("order ORD-8849-X", "order ORD 8849 X").wer).toBeGreaterThan(0);
+    expect(calculateWer("email a@northstar.io", "email a at northstar dot io").wer).toBeGreaterThan(0);
   });
 
   it("marks a changed word as an amber substitution in the diff", () => {
