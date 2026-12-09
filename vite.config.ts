@@ -8,7 +8,7 @@
 // Outside Vercel, retain the wrapper's normal Lovable/local behavior.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-const isVercel = process.env.VERCEL === "1" || process.env.VERCEL === "true";
+const isVercel = process.env["VERCEL"] === "1" || process.env["VERCEL"] === "true";
 
 export default defineConfig({
   tanstackStart: {
