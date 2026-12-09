@@ -1,4 +1,4 @@
-import type { EvalCase, SliceId, SliceSummary } from "@/lib/eval-logic";
+import { calculateWer, type EvalCase, type SliceId, type SliceSummary } from "@/lib/eval-logic";
 
 export const CANDIDATE = "v2.4-rc2";
 export const BASELINE = "v2.3-prod";
@@ -47,7 +47,7 @@ export const sliceSummaries: SliceSummary[] = [
   },
 ];
 
-export const evalCases: EvalCase[] = [
+const evalCaseFixtures: EvalCase[] = [
   {
     id: "VE-1048",
     title: "Mid-sentence date correction",
@@ -241,6 +241,16 @@ export const evalCases: EvalCase[] = [
     candidateInference: 423,
   },
 ];
+
+/**
+ * Per-probe WER is derived from the exact transcript strings shown in the inspector.
+ * Slice summaries remain separately authored illustrative aggregate fixtures.
+ */
+export const evalCases: EvalCase[] = evalCaseFixtures.map((item) => ({
+  ...item,
+  baselineWer: calculateWer(item.groundTruth, item.baseline).wer,
+  candidateWer: calculateWer(item.groundTruth, item.candidate).wer,
+}));
 
 export const sliceLabels: Record<SliceId, string> = Object.fromEntries(
   sliceSummaries.map((slice) => [slice.id, slice.name]),
