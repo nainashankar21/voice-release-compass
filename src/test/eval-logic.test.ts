@@ -74,7 +74,17 @@ describe("word error rate", () => {
     expect(calculateWer("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday").wer).toBe(0);
   });
 
-  it("uses WER normalization so punctuation and case-only differences are not highlighted", () => {\n    expect(diffWords("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday")).toEqual([\n      { text: "wait", type: "equal" },\n      { text: "actually", type: "equal" },\n      { text: "switch", type: "equal" },\n      { text: "to", type: "equal" },\n      { text: "tuesday", type: "equal" },\n    ]);\n  });\n\n  it("marks a changed word as an amber substitution in the diff", () => {
+  it("uses WER normalization so punctuation and case-only differences are not highlighted", () => {
+    expect(diffWords("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday")).toEqual([
+      { text: "wait", type: "equal" },
+      { text: "actually", type: "equal" },
+      { text: "switch", type: "equal" },
+      { text: "to", type: "equal" },
+      { text: "tuesday", type: "equal" },
+    ]);
+  });
+
+  it("marks a changed word as an amber substitution in the diff", () => {
     expect(diffWords("Pier 17", "Pier 70")).toContainEqual({ text: "17 → 70", type: "substitution" });
   });
 });
