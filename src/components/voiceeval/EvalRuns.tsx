@@ -18,7 +18,7 @@ export function EvalRuns({ onInspect, reviews }: EvalRunsProps) {
   const [query, setQuery] = useState("");
   const [sortMode, setSortMode] = useState<SortMode>("default");
   const regressionCount = evalCases.filter((item) => item.candidateWer > item.baselineWer).length;
-  const hasActiveFilters = regressionFilter !== "all" || sliceFilter !== "all" || query.trim().length > 0;
+  const hasActiveFilters = regressionFilter !== "all" || sliceFilter !== "all" || query.trim().length > 0 || sortMode !== "default";
   const clearFilters = () => { setQuery(""); setSliceFilter("all"); setRegressionFilter("all"); setSortMode("default"); };
 
   const filteredCases = useMemo(() => {
