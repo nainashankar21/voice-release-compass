@@ -66,6 +66,8 @@ function Index() {
         evalCase={selectedCase}
         isQueued={selectedCase ? queuedCases.has(selectedCase.id) : false}
         onToggleQueued={toggleQueued}
+        review={selectedCase ? reviews[selectedCase.id] : undefined}
+        onUpdateReview={updateReview}
         onClose={closeDrawer}
       />
     </div>
