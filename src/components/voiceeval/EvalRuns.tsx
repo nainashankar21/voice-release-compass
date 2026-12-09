@@ -38,7 +38,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           </div>
           <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Find the exact word that broke.</h2>
           <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-            Inspect adversarial probes, compare aligned transcripts, and route valuable failures into training curation.
+            Inspect illustrative adversarial probes and compare aligned transcripts. A regression means candidate WER is higher than baseline; curation is a local simulated queue.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2">
