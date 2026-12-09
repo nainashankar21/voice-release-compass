@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { calculateSampleWeightedWer, calculateWer, diffWords, evaluateReleaseGate } from "@/lib/eval-logic";
-import { sliceSummaries } from "@/data/eval-data";
+import { evalCases, sliceSummaries } from "@/data/eval-data";
 
 describe("sample-weighted slice WER", () => {
   it("weights each slice WER by its represented sample count", () => {
@@ -50,6 +50,15 @@ describe("release gate rules", () => {
   });
 });
 
+describe("probe fixture metric integrity", () => {
+  it("derives every displayed baseline and candidate WER from its visible transcript", () => {
+    for (const item of evalCases) {
+      expect(item.baselineWer).toBe(calculateWer(item.groundTruth, item.baseline).wer);
+      expect(item.candidateWer).toBe(calculateWer(item.groundTruth, item.candidate).wer);
+    }
+  });
+});
+
 describe("word error rate", () => {
   it("counts one substitution in four words as 25% WER", () => {
     expect(calculateWer("the blue folder now", "the blue file now")).toMatchObject({
@@ -65,7 +74,7 @@ describe("word error rate", () => {
     expect(calculateWer("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday").wer).toBe(0);
   });
 
-  it("marks a changed word as an amber substitution in the diff", () => {
+  it("uses WER normalization so punctuation and case-only differences are not highlighted", () => {\n    expect(diffWords("Wait—actually, switch to Tuesday.", "wait actually switch to tuesday")).toEqual([\n      { text: "wait", type: "equal" },\n      { text: "actually", type: "equal" },\n      { text: "switch", type: "equal" },\n      { text: "to", type: "equal" },\n      { text: "tuesday", type: "equal" },\n    ]);\n  });\n\n  it("marks a changed word as an amber substitution in the diff", () => {
     expect(diffWords("Pier 17", "Pier 70")).toContainEqual({ text: "17 → 70", type: "substitution" });
   });
 });
