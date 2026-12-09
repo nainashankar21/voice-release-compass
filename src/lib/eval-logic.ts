@@ -11,7 +11,12 @@ export interface SliceSummary {
   candidateLatency: number;
 }
 
-export type ReviewStatus = "Needs review" | "In review" | "Reviewed";\nexport type FailureCategory = "Recognition / transcription" | "Endpointing / latency" | "Barge-in / turn-taking" | "Speaker attribution" | "Entity / number accuracy" | "Multilingual / code-switching";\nexport type ReviewDisposition = "Investigate further" | "Add to simulated curation queue" | "Accepted limitation" | "";\nexport interface ProbeReview { category: FailureCategory | ""; status: ReviewStatus; owner: string; note: string; disposition: ReviewDisposition; }\n\nexport interface EvalCase {
+export type ReviewStatus = "Needs review" | "In review" | "Reviewed";
+export type FailureCategory = "Recognition / transcription" | "Endpointing / latency" | "Barge-in / turn-taking" | "Speaker attribution" | "Entity / number accuracy" | "Multilingual / code-switching";
+export type ReviewDisposition = "Investigate further" | "Add to simulated curation queue" | "Accepted limitation" | "";
+export interface ProbeReview { category: FailureCategory | ""; status: ReviewStatus; owner: string; note: string; disposition: ReviewDisposition; }
+
+export interface EvalCase {
   id: string;
   title: string;
   slice: SliceId;
@@ -75,4 +80,48 @@ export function calculateSampleWeightedWer(
   return weightedWer / totalSamples;
 }
 
-// Keep punctuation-insensitive scoring conservative: hyphens, decimal/grouping separators,\n// email/domain punctuation, and apostrophes stay inside meaningful identifiers.\nconst WORD_PATTERN = /[\\p{L}\\p{N}]+(?:[._%+@/-][\\p{L}\\p{N}]+)*(?:['’][\\p{L}]+)?/gu;\n\nexport function tokenizeWords(value: string): string[] {\n  return value.normalize("NFKC").toLocaleLowerCase().match(WORD_PATTERN) ?? [];\n}\n\ninterface TranscriptToken { normalized: string; display: string }\nfunction transcriptTokens(value: string): TranscriptToken[] {\n  const matches = [...value.matchAll(WORD_PATTERN)];\n  return matches.map((match, index) => {\n    const start = match.index ?? 0;\n    const nextStart = matches[index + 1]?.index ?? value.length;\n    return { normalized: match[0]!.normalize("NFKC").toLocaleLowerCase(), display: value.slice(index === 0 ? 0 : start, nextStart) };\n  });\n}\n\nexport function diffWords(reference: string, hypothesis: string): DiffPart[] {\n  const ref = transcriptTokens(reference);\n  const hyp = transcriptTokens(hypothesis);\n  const rows = ref.length + 1;\n  const cols = hyp.length + 1;\n  const matrix: number[][] = Array.from({ length: rows }, () => Array<number>(cols).fill(0));\n  for (let i = 1; i < rows; i += 1) matrix[i]![0] = i;\n  for (let j = 1; j < cols; j += 1) matrix[0]![j] = j;\n  for (let i = 1; i < rows; i += 1) for (let j = 1; j < cols; j += 1) {\n    matrix[i]![j] = ref[i - 1]!.normalized === hyp[j - 1]!.normalized\n      ? matrix[i - 1]![j - 1]!\n      : Math.min(matrix[i - 1]![j - 1]! + 1, matrix[i - 1]![j]! + 1, matrix[i]![j - 1]! + 1);\n  }\n  const reversed: DiffPart[] = [];\n  let i = ref.length; let j = hyp.length;\n  while (i > 0 || j > 0) {\n    if (i > 0 && j > 0 && ref[i - 1]!.normalized === hyp[j - 1]!.normalized && matrix[i]![j] === matrix[i - 1]![j - 1]) {\n      reversed.push({ text: hyp[j - 1]!.display, type: "equal" }); i -= 1; j -= 1;\n    } else if (i > 0 && j > 0 && matrix[i]![j] === matrix[i - 1]![j - 1]! + 1) {\n      reversed.push({ text: `${ref[i - 1]!.display} → ${hyp[j - 1]!.display}`, type: "substitution" }); i -= 1; j -= 1;\n    } else if (j > 0 && (i === 0 || matrix[i]![j] === matrix[i]![j - 1]! + 1)) {\n      reversed.push({ text: hyp[j - 1]!.display, type: "insertion" }); j -= 1;\n    } else { reversed.push({ text: ref[i - 1]!.display, type: "deletion" }); i -= 1; }\n  }\n  return reversed.reverse();\n}\n
+// Keep punctuation-insensitive scoring conservative: hyphens, decimal/grouping separators,
+// email/domain punctuation, and apostrophes stay inside meaningful identifiers.
+const WORD_PATTERN = /[\\p{L}\\p{N}]+(?:[._%+@/-][\\p{L}\\p{N}]+)*(?:['’][\\p{L}]+)?/gu;
+
+export function tokenizeWords(value: string): string[] {
+  return value.normalize("NFKC").toLocaleLowerCase().match(WORD_PATTERN) ?? [];
+}
+
+interface TranscriptToken { normalized: string; display: string }
+function transcriptTokens(value: string): TranscriptToken[] {
+  const matches = [...value.matchAll(WORD_PATTERN)];
+  return matches.map((match, index) => {
+    const start = match.index ?? 0;
+    const nextStart = matches[index + 1]?.index ?? value.length;
+    return { normalized: match[0]!.normalize("NFKC").toLocaleLowerCase(), display: value.slice(index === 0 ? 0 : start, nextStart) };
+  });
+}
+
+export function diffWords(reference: string, hypothesis: string): DiffPart[] {
+  const ref = transcriptTokens(reference);
+  const hyp = transcriptTokens(hypothesis);
+  const rows = ref.length + 1;
+  const cols = hyp.length + 1;
+  const matrix: number[][] = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
+  for (let i = 1; i < rows; i += 1) matrix[i]![0] = i;
+  for (let j = 1; j < cols; j += 1) matrix[0]![j] = j;
+  for (let i = 1; i < rows; i += 1) for (let j = 1; j < cols; j += 1) {
+    matrix[i]![j] = ref[i - 1]!.normalized === hyp[j - 1]!.normalized
+      ? matrix[i - 1]![j - 1]!
+      : Math.min(matrix[i - 1]![j - 1]! + 1, matrix[i - 1]![j]! + 1, matrix[i]![j - 1]! + 1);
+  }
+  const reversed: DiffPart[] = [];
+  let i = ref.length; let j = hyp.length;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && ref[i - 1]!.normalized === hyp[j - 1]!.normalized && matrix[i]![j] === matrix[i - 1]![j - 1]) {
+      reversed.push({ text: hyp[j - 1]!.display, type: "equal" }); i -= 1; j -= 1;
+    } else if (i > 0 && j > 0 && matrix[i]![j] === matrix[i - 1]![j - 1]! + 1) {
+      reversed.push({ text: `${ref[i - 1]!.display} → ${hyp[j - 1]!.display}`, type: "substitution" }); i -= 1; j -= 1;
+    } else if (j > 0 && (i === 0 || matrix[i]![j] === matrix[i]![j - 1]! + 1)) {
+      reversed.push({ text: hyp[j - 1]!.display, type: "insertion" }); j -= 1;
+    } else { reversed.push({ text: ref[i - 1]!.display, type: "deletion" }); i -= 1; }
+  }
+  return reversed.reverse();
+}
+
