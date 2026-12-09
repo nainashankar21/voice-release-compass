@@ -23,6 +23,10 @@ describe("sample-weighted slice WER", () => {
 });
 
 describe("release gate rules", () => {
+  it("rejects an empty slice collection", () => {
+    expect(() => evaluateReleaseGate([], 610, 650, 1.5)).toThrow("At least one slice is required");
+  });
+
   it("passes at the requested 650 ms and 1.5% defaults", () => {
     const rules = evaluateReleaseGate(sliceSummaries, 610, 650, 1.5);
     expect(rules.every((rule) => rule.passed)).toBe(true);
