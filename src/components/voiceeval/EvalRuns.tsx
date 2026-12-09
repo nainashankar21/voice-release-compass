@@ -145,13 +145,23 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                 const regression = delta > 0;
                 const totalLatency = item.candidateVad + item.candidateInference;
                 return (
-                  <tr key={item.id} className="group border-b transition-colors last:border-0 hover:bg-info-soft/25">
+                  <tr
+                    key={item.id}
+                    tabIndex={0}
+                    aria-label={`Inspect ${item.id}: ${item.title}`}
+                    onClick={() => onInspect(item)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onInspect(item);
+                      }
+                    }}
+                    className="group cursor-pointer border-b transition-colors last:border-0 hover:bg-info-soft/25 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                  >
                     <td className="px-5 py-3.5">
-                      <button type="button" onClick={() => onInspect(item)} className="focus-ring block rounded text-left" aria-label={`Inspect ${item.id}: ${item.title}`}>
-                        <span className="font-mono text-[9px] font-medium text-info">{item.id}</span>
-                        <span className="mt-0.5 block text-[12px] font-medium group-hover:text-info">{item.title}</span>
-                        <span className="mt-0.5 block text-[10px] text-muted-foreground">{item.language}</span>
-                      </button>
+                      <span className="font-mono text-[9px] font-medium text-info">{item.id}</span>
+                      <span className="mt-0.5 block text-[12px] font-medium group-hover:text-info">{item.title}</span>
+                      <span className="mt-0.5 block text-[10px] text-muted-foreground">{item.language}</span>
                     </td>
                     <td className="max-w-52 px-4 py-3.5 text-[10px] leading-4 text-muted-foreground">{sliceLabels[item.slice]}</td>
                     <td className="px-4 py-3.5 text-right font-mono text-[10px] text-muted-foreground">{item.duration.toFixed(1)}s</td>
@@ -179,7 +189,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           </div>
         )}
         <div className="flex items-center justify-between border-t bg-background px-5 py-2.5 font-mono text-[9px] text-muted-foreground">
-          <span>SELECT A PROBE TITLE TO INSPECT</span>
+          <span>SELECT ANYWHERE ON A PROBE ROW TO INSPECT</span>
         </div>
       </section>
     </div>
