@@ -264,7 +264,7 @@ export function LiveSandbox() {
                   {simulating ? "Running Voice Sample…" : "Run Simulated Voice Sample"}
                 </button>
               </div>
-              <p className="mt-2 text-[10px] leading-4 text-muted-foreground">Live mode uses your browser's Web Speech Recognition implementation. Audio processing and transmission depend on your browser, platform, and settings; this workbench cannot guarantee that audio stays on your device. WER is calculated in this page.</p>
+              <p className="mt-2 text-[10px] leading-4 text-muted-foreground">Live mode uses your browser's Web Speech Recognition implementation. Audio processing and transmission depend on your browser, platform, and settings; this workbench cannot guarantee that audio stays on your device. WER is calculated in this page. The simulated option uses a preset transcript and latency fixture—no speech is captured.</p>
               {error && <p role="alert" className="mt-3 rounded-md border border-destructive/20 bg-diff-delete px-3 py-2 text-[11px] leading-4 text-destructive">{error}</p>}
             </div>
 
@@ -284,7 +284,7 @@ export function LiveSandbox() {
                     <div className="rounded-lg border bg-card p-4">
                       <p className="font-mono text-[9px] tracking-wider text-muted-foreground">BROWSER RECOGNITION TURNAROUND</p>
                       <p className="mt-2 font-mono text-3xl font-semibold tracking-[-0.05em]">{latency ?? elapsed}<span className="ml-1 text-sm font-normal">ms</span></p>
-                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">Browser API elapsed time; not candidate-model TTFA</p>
+                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">Live: browser API elapsed · Simulated: preset fixture · not candidate-model TTFA</p>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
