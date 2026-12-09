@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- VoiceEval Studio is a client-only, single-route workbench; keep evaluation data and WER/diff/release-gate calculations browser-safe because no backend is connected.
