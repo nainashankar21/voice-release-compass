@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { CANDIDATE, CANDIDATE_P95, BASELINE, sliceSummaries } from "@/data/eval-data";
-import { evaluateReleaseGate } from "@/lib/eval-logic";
+import { calculateSampleWeightedWer, evaluateReleaseGate } from "@/lib/eval-logic";
 
 interface CheckpointGateProps {
   maxLatency: number;
@@ -23,14 +23,18 @@ interface CheckpointGateProps {
   onMaxRegressionChange: (value: number) => void;
 }
 
+const weightedBaselineWer = calculateSampleWeightedWer(sliceSummaries, "baselineWer");
+const weightedCandidateWer = calculateSampleWeightedWer(sliceSummaries, "candidateWer");
+const weightedWerDelta = Math.round((weightedCandidateWer - weightedBaselineWer) * 10) / 10;
+
 const kpis = [
   {
-    label: "Overall WER",
-    candidate: "6.8%",
-    baseline: "7.4%",
-    delta: "−0.6%",
-    note: "improved",
-    direction: "down",
+    label: "Sample-weighted slice WER",
+    candidate: `${weightedCandidateWer.toFixed(1)}%`,
+    baseline: `${weightedBaselineWer.toFixed(1)}%`,
+    delta: `${weightedWerDelta > 0 ? "+" : weightedWerDelta < 0 ? "−" : ""}${Math.abs(weightedWerDelta).toFixed(1)} pp`,
+    note: weightedWerDelta <= 0 ? "improved" : "regressed",
+    direction: weightedWerDelta > 0 ? "up" : "down",
     icon: Activity,
   },
   {
@@ -82,7 +86,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
           <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
             Compare illustrative fixture metrics for {CANDIDATE} and {BASELINE} across four adversarial slices. Sample counts are represented fixture totals, not records from a live evaluation run.
           </p>
-          <p className="mt-1 max-w-2xl text-[10px] leading-4 text-muted-foreground">WER is word error rate. p95 TTFA is the 95th-percentile time to first audio; lower is faster. Aggregate KPI fixtures are separate from the slice calculations below.</p>
+          <p className="mt-1 max-w-2xl text-[10px] leading-4 text-muted-foreground">WER is word error rate. p95 TTFA is the 95th-percentile time to first audio; lower is faster. The WER summary is a sample-count-weighted calculation from the slice fixtures below; it is an estimate, not a corpus-level WER. The other KPI values remain illustrative fixtures.</p>
         </div>
         <div className="shrink-0 font-mono text-[10px] leading-4 text-muted-foreground sm:text-right">
           <p>EVAL RUN · EV-2026-1209-084</p>
@@ -183,7 +187,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
       <section aria-labelledby="kpi-heading">
         <div className="mb-3 flex items-center justify-between">
           <h3 id="kpi-heading" className="text-[12px] font-semibold">Candidate delta summary</h3>
-          <span className="font-mono text-[9px] tracking-wide text-muted-foreground">ILLUSTRATIVE AGGREGATE FIXTURES · NOT DERIVED FROM SLICE ROWS</span>
+          <span className="font-mono text-[9px] tracking-wide text-muted-foreground">WER CALCULATED FROM SLICE FIXTURES · OTHER KPIs ILLUSTRATIVE</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {kpis.map((kpi) => {
@@ -211,6 +215,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
             );
           })}
         </div>
+        <p className="mt-2 text-[10px] leading-4 text-muted-foreground">WER is weighted by each slice's represented sample count, not by the number of reference words. It should be read as a slice-weighted estimate; the prototype does not contain the per-utterance corpus needed to calculate exact aggregate WER. Turn-taking, diarization, and p95 TTFA remain independently authored illustrative KPI fixtures.</p>
       </section>
 
       <section aria-labelledby="slice-heading" className="overflow-hidden rounded-xl border bg-card card-shadow">
