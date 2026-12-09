@@ -82,22 +82,19 @@ export function tokenizeWords(value: string): string[] {
 }
 
 export function diffWords(reference: string, hypothesis: string): DiffPart[] {
-  const ref = reference.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?|[^\s\p{L}\p{N}]+/gu) ?? [];
-  const hyp = hypothesis.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?|[^\s\p{L}\p{N}]+/gu) ?? [];
+  // Use the exact same normalized word tokens as WER so punctuation/case-only
+  // differences cannot appear as errors in the visual diff.
+  const ref = tokenizeWords(reference);
+  const hyp = tokenizeWords(hypothesis);
   const rows = ref.length + 1;
   const cols = hyp.length + 1;
   const matrix: number[][] = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
 
-  for (let i = 1; i < rows; i += 1) {
-    matrix[i]![0] = i;
-  }
-  for (let j = 1; j < cols; j += 1) {
-    matrix[0]![j] = j;
-  }
+  for (let i = 1; i < rows; i += 1) matrix[i]![0] = i;
+  for (let j = 1; j < cols; j += 1) matrix[0]![j] = j;
   for (let i = 1; i < rows; i += 1) {
     for (let j = 1; j < cols; j += 1) {
-      const same = ref[i - 1]!.toLocaleLowerCase() === hyp[j - 1]!.toLocaleLowerCase();
-      matrix[i]![j] = same
+      matrix[i]![j] = ref[i - 1] === hyp[j - 1]
         ? matrix[i - 1]![j - 1]!
         : Math.min(matrix[i - 1]![j - 1]! + 1, matrix[i - 1]![j]! + 1, matrix[i]![j - 1]! + 1);
     }
@@ -107,7 +104,7 @@ export function diffWords(reference: string, hypothesis: string): DiffPart[] {
   let i = ref.length;
   let j = hyp.length;
   while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && ref[i - 1]!.toLocaleLowerCase() === hyp[j - 1]!.toLocaleLowerCase()) {
+    if (i > 0 && j > 0 && ref[i - 1] === hyp[j - 1] && matrix[i]![j] === matrix[i - 1]![j - 1]) {
       reversed.push({ text: hyp[j - 1]!, type: "equal" });
       i -= 1;
       j -= 1;
@@ -123,12 +120,7 @@ export function diffWords(reference: string, hypothesis: string): DiffPart[] {
       i -= 1;
     }
   }
-
-  const parts = reversed.reverse();
-  return parts.filter((part, index) => {
-    const previous = parts[index - 1];
-    return !(part.type === "equal" && previous?.type === "equal" && /^\s*$/.test(part.text) && /^\s*$/.test(previous.text));
-  });
+  return reversed.reverse();
 }
 
 export function calculateWer(reference: string, hypothesis: string): WerResult {
