@@ -161,6 +161,10 @@ export function calculateWer(reference: string, hypothesis: string): WerResult {
 export function evaluateReleaseGate(
   slices: SliceSummary[], candidateP95: number, maxP95: number, maxRegression: number,
 ): GateRuleResult[] {
+  if (slices.length === 0) {
+    throw new Error("At least one slice is required to evaluate the release gate.");
+  }
+
   const regressions = slices.map((slice) => ({ slice, regression: slice.candidateWer - slice.baselineWer }))
     .filter(({ regression }) => regression > maxRegression);
   const worst = slices.reduce((current, slice) => {
