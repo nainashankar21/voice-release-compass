@@ -200,7 +200,7 @@ export function LiveSandbox() {
         </div>
         <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Hear the failure. Score it immediately.</h2>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-          Run a browser-local speech probe, then connect the result to the team workflow that turns evaluation into release decisions.
+          Try browser speech recognition against a reference prompt. This is a diagnostic of your browser's recognition service—not a test of the selected candidate checkpoint or David AI model.
         </p>
       </div>
 
@@ -210,8 +210,8 @@ export function LiveSandbox() {
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-info-soft text-info"><AudioLines className="size-4" /></div>
               <div>
-                <h3 id="sandbox-heading" className="text-[13px] font-semibold">Live Browser Eval Runner</h3>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">Browser speech recognition · on-device scoring</p>
+                <h3 id="sandbox-heading" className="text-[13px] font-semibold">Browser Speech Recognition Probe</h3>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">Browser Web Speech API · local WER calculation</p>
               </div>
             </div>
             <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[9px] ${recording ? "bg-diff-delete text-destructive" : "bg-secondary text-muted-foreground"}`}>
@@ -264,13 +264,13 @@ export function LiveSandbox() {
                   {simulating ? "Running Voice Sample…" : "Run Simulated Voice Sample"}
                 </button>
               </div>
-              <p className="mt-2 text-[10px] leading-4 text-muted-foreground">Chrome or Edge recommended for live recognition. No audio is uploaded by this workbench.</p>
+              <p className="mt-2 text-[10px] leading-4 text-muted-foreground">Live mode uses your browser's Web Speech Recognition implementation. Audio processing and transmission depend on your browser, platform, and settings; this workbench cannot guarantee that audio stays on your device. WER is calculated in this page.</p>
               {error && <p role="alert" className="mt-3 rounded-md border border-destructive/20 bg-diff-delete px-3 py-2 text-[11px] leading-4 text-destructive">{error}</p>}
             </div>
 
             <div className="rounded-xl border bg-background p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <h4 className="text-[11px] font-medium">3. Real-time evaluation</h4>
+                <h4 className="text-[11px] font-medium">3. Browser recognition result</h4>
                 <span className="font-mono text-[9px] text-muted-foreground">WER = (S + D + I) / N</span>
               </div>
               {result ? (
@@ -282,9 +282,9 @@ export function LiveSandbox() {
                       <p className="mt-1 font-mono text-[9px] text-muted-foreground">{result.referenceWords} REFERENCE WORDS</p>
                     </div>
                     <div className="rounded-lg border bg-card p-4">
-                      <p className="font-mono text-[9px] tracking-wider text-muted-foreground">TURNAROUND LATENCY</p>
+                      <p className="font-mono text-[9px] tracking-wider text-muted-foreground">BROWSER RECOGNITION TURNAROUND</p>
                       <p className="mt-2 font-mono text-3xl font-semibold tracking-[-0.05em]">{latency ?? elapsed}<span className="ml-1 text-sm font-normal">ms</span></p>
-                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">START → FINAL TRANSCRIPT</p>
+                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">Browser API elapsed time; not candidate-model TTFA</p>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
@@ -344,7 +344,8 @@ export function LiveSandbox() {
           <div className="border-t bg-background p-5">
             <div className="mb-3 flex items-center gap-2">
               <Gauge className="size-3.5 text-muted-foreground" />
-              <h4 className="text-[11px] font-semibold">Platform SLA scorecard</h4>
+              <h4 className="text-[11px] font-semibold">Illustrative platform SLA targets</h4>
+              <p className="mb-3 text-[10px] leading-4 text-muted-foreground">Example product targets only—not measurements from this prototype or a live platform.</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg border bg-card p-3">
