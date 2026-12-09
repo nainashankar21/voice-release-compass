@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronRight, ListFilter, Search, TriangleAlert } from "lucide-react";
 
 import { evalCases, sliceLabels, sliceSummaries } from "@/data/eval-data";
-import type { EvalCase, SliceId } from "@/lib/eval-logic";
+import type { EvalCase, ProbeReview, SliceId } from "@/lib/eval-logic";
 
 interface EvalRunsProps {
   onInspect: (evalCase: EvalCase) => void;
@@ -10,17 +10,17 @@ interface EvalRunsProps {
 
 type RegressionFilter = "all" | "regressions";
 
-export function EvalRuns({ onInspect }: EvalRunsProps) {
+export function EvalRuns({ onInspect, reviews }: EvalRunsProps) {
   const [regressionFilter, setRegressionFilter] = useState<RegressionFilter>("all");
   const [sliceFilter, setSliceFilter] = useState<"all" | SliceId>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState("");\n  const [sortMode, setSortMode] = useState<SortMode>("default");
   const regressionCount = evalCases.filter((item) => item.candidateWer > item.baselineWer).length;
   const hasActiveFilters = regressionFilter !== "all" || sliceFilter !== "all" || query.trim().length > 0;
-  const clearFilters = () => { setQuery(""); setSliceFilter("all"); setRegressionFilter("all"); };
+  const clearFilters = () => { setQuery(""); setSliceFilter("all"); setRegressionFilter("all"); setSortMode("default"); };
 
   const filteredCases = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
-    return evalCases.filter((item) => {
+    const filtered = evalCases.filter((item) => {
       if (regressionFilter === "regressions" && item.candidateWer <= item.baselineWer) return false;
       if (sliceFilter !== "all" && item.slice !== sliceFilter) return false;
       if (normalizedQuery && !`${item.id} ${item.title} ${item.groundTruth} ${item.baseline} ${item.candidate} ${item.language}`.toLocaleLowerCase().includes(normalizedQuery)) return false;
@@ -89,7 +89,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                 className="focus-ring h-8 w-full rounded-md border bg-background pl-8 pr-3 text-[11px] placeholder:text-muted-foreground sm:w-64"
               />
             </label>
-            <select value={sliceFilter} onChange={(event) => setSliceFilter(event.target.value as "all" | SliceId)} aria-label="Filter by evaluation slice" className="focus-ring h-8 cursor-pointer rounded-md border bg-background px-2.5 text-[11px] sm:max-w-64">
+            <select value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} aria-label="Sort evaluation probes" className="focus-ring h-8 cursor-pointer rounded-md border bg-background px-2.5 text-[11px]">\n              <option value="default">Default order</option>\n              <option value="regression">Largest WER regression</option>\n              <option value="candidateWer">Highest candidate WER</option>\n              <option value="duration">Longest probe duration</option>\n              <option value="latency">Highest candidate probe latency</option>\n            </select>\n            <select value={sliceFilter} onChange={(event) => setSliceFilter(event.target.value as "all" | SliceId)} aria-label="Filter by evaluation slice" className="focus-ring h-8 cursor-pointer rounded-md border bg-background px-2.5 text-[11px] sm:max-w-64">
               <option value="all">All slices</option>
               {sliceSummaries.map((slice) => <option key={slice.id} value={slice.id}>{slice.name}</option>)}
             </select>
@@ -101,7 +101,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
             <span className="font-mono text-[9px] font-semibold tracking-wide text-muted-foreground">ACTIVE FILTERS</span>
             {regressionFilter === "regressions" && <span className="rounded-full border bg-card px-2.5 py-1 text-[10px]">Regressions only</span>}
             {sliceFilter !== "all" && <span className="rounded-full border bg-card px-2.5 py-1 text-[10px]">{sliceLabels[sliceFilter]}</span>}
-            {query.trim() && <span className="max-w-full truncate rounded-full border bg-card px-2.5 py-1 text-[10px]">Search: “{query.trim()}”</span>}
+            {query.trim() && <span className="max-w-full truncate rounded-full border bg-card px-2.5 py-1 text-[10px]">Search: “{query.trim()}”</span>}\n            {sortMode !== "default" && <span className="rounded-full border bg-card px-2.5 py-1 text-[10px]">Sorted: {sortMode === "regression" ? "Largest WER regression" : sortMode === "candidateWer" ? "Highest candidate WER" : sortMode === "duration" ? "Longest duration" : "Highest probe latency"}</span>}
             <button type="button" onClick={clearFilters} className="focus-ring rounded text-[10px] font-medium text-info underline underline-offset-4">Clear filters</button>
           </div>
         )}
@@ -120,7 +120,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                   <span className="text-muted-foreground">{sliceLabels[item.slice]} · {item.duration.toFixed(1)}s</span>
                   <span className={regression ? "font-semibold text-destructive" : "font-semibold text-success"}>{regression ? "Regression" : delta < 0 ? "Improved" : "Stable"} · Δ {delta > 0 ? "+" : ""}{delta.toFixed(1)}% WER</span>
                 </span>
-                <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Candidate WER {item.candidateWer.toFixed(1)}% · Probe TTFA {item.candidateVad + item.candidateInference} ms</span>
+                <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Candidate WER {item.candidateWer.toFixed(1)}% · Probe TTFA {item.candidateVad + item.candidateInference} ms · {reviews[item.id]?.status ?? "Needs review"}</span>
               </button>
             );
           })}
@@ -135,7 +135,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                 <th className="px-4 py-3 text-right font-medium">CANDIDATE WER</th>
                 <th className="px-4 py-3 text-right font-medium">Δ WER</th>
                 <th className="px-4 py-3 text-right font-medium">PROBE TTFA</th>
-                <th className="px-4 py-3 text-right font-medium">STATUS</th>
+                <th className="px-4 py-3 text-right font-medium">REGRESSION</th>\n                <th className="px-4 py-3 text-right font-medium">REVIEW</th>
                 <th className="w-10 px-3 py-3"><span className="sr-only">Inspect</span></th>
               </tr>
             </thead>
@@ -174,7 +174,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                         {regression ? "Regression" : delta < 0 ? "Improved" : "Stable"}
                       </span>
                     </td>
-                    <td className="px-3 py-3.5"><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-info" /></td>
+                    <td className="px-4 py-3.5 text-right"><span className={`rounded-full border px-2 py-1 text-[9px] ${reviews[item.id]?.status === "Reviewed" ? "text-success" : reviews[item.id]?.status === "In review" ? "text-info" : "text-muted-foreground"}`}>{reviews[item.id]?.status ?? "Needs review"}</span></td>\n                    <td className="px-3 py-3.5"><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-info" /></td>
                   </tr>
                 );
               })}
