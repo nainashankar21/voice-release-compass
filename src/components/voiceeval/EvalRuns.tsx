@@ -6,9 +6,11 @@ import type { EvalCase, ProbeReview, SliceId } from "@/lib/eval-logic";
 
 interface EvalRunsProps {
   onInspect: (evalCase: EvalCase) => void;
+  reviews: Record<string, ProbeReview>;
 }
 
 type RegressionFilter = "all" | "regressions";
+type SortMode = "default" | "regression" | "candidateWer" | "duration" | "latency";
 
 export function EvalRuns({ onInspect, reviews }: EvalRunsProps) {
   const [regressionFilter, setRegressionFilter] = useState<RegressionFilter>("all");
@@ -27,7 +29,16 @@ export function EvalRuns({ onInspect, reviews }: EvalRunsProps) {
       if (normalizedQuery && !`${item.id} ${item.title} ${item.groundTruth} ${item.baseline} ${item.candidate} ${item.language}`.toLocaleLowerCase().includes(normalizedQuery)) return false;
       return true;
     });
-  }, [query, regressionFilter, sliceFilter]);
+    const score = (item: EvalCase) => ({
+      regression: item.candidateWer - item.baselineWer,
+      candidateWer: item.candidateWer,
+      duration: item.duration,
+      latency: item.candidateVad + item.candidateInference,
+    }[sortMode]);
+    return [...filtered].sort((a, b) => sortMode === "default"
+      ? evalCases.indexOf(a) - evalCases.indexOf(b)
+      : score(b) - score(a) || a.id.localeCompare(b.id));
+  }, [query, regressionFilter, sliceFilter, sortMode]);
 
   return (
     <div className="space-y-5">
