@@ -85,6 +85,7 @@ export function LiveSandbox() {
   const [result, setResult] = useState<WerResult | null>(null);
   const [provisionalResult, setProvisionalResult] = useState<WerResult | null>(null);
   const [isFinalResult, setIsFinalResult] = useState(false);
+  const [resultStatus, setResultStatus] = useState<"idle" | "provisional" | "final" | "incomplete">("idle");
   const [latency, setLatency] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
@@ -92,6 +93,7 @@ export function LiveSandbox() {
   const simulationTimerRef = useRef<number | null>(null);
   const startTimeRef = useRef(0);
   const latestTranscriptRef = useRef("");
+  const recognitionFinalRef = useRef(false);
   const selected = referencePrompts.find((prompt) => prompt.id === selectedId) ?? referencePrompts[0]!;
 
   useEffect(() => {
@@ -112,6 +114,9 @@ export function LiveSandbox() {
     setResult(null);
     setProvisionalResult(null);
     setIsFinalResult(false);
+    setResultStatus("idle");
+    latestTranscriptRef.current = "";
+    recognitionFinalRef.current = false;
     setLatency(null);
     setElapsed(0);
     setError("");
@@ -160,9 +165,12 @@ export function LiveSandbox() {
         setResult(calculateWer(selected.prompt, finalTranscript));
         setProvisionalResult(null);
         setIsFinalResult(true);
+        setResultStatus("final");
+        recognitionFinalRef.current = true;
       } else {
         setResult(null);
         setIsFinalResult(false);
+        setResultStatus(visibleTranscript ? "provisional" : "idle");
       }
     };
     recognition.onerror = (event) => {
@@ -175,7 +183,20 @@ export function LiveSandbox() {
     recognition.onend = () => {
       setRecording(false);
       setLatency(Math.round(performance.now() - startTimeRef.current));
-      setProvisionalResult(null);
+      if (recognitionFinalRef.current) return;
+
+      const lastTranscript = latestTranscriptRef.current.trim();
+      if (lastTranscript) {
+        // Keep the last interim transcript visible and scored, but do not present it as final.
+        setTranscript(lastTranscript);
+        setResult(null);
+        setProvisionalResult(calculateWer(selected.prompt, lastTranscript));
+        setIsFinalResult(false);
+        setResultStatus("incomplete");
+      } else {
+        setProvisionalResult(null);
+        setResultStatus("idle");
+      }
     };
 
     try {
@@ -202,7 +223,7 @@ export function LiveSandbox() {
       setTranscript(selected.simulated);
       setResult(calculateWer(selected.prompt, selected.simulated));
       setIsFinalResult(true);
-      setIsFinalResult(true);
+      setResultStatus("final");
       setLatency(selected.latency);
       setElapsed(selected.latency);
       setSimulating(false);
@@ -217,7 +238,7 @@ export function LiveSandbox() {
       <div>
         <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.14em] text-info">
           <span className="size-1.5 rounded-full bg-info" aria-hidden="true" />
-          LIVE PROBE + OPERATING MODEL
+          LIVE PROBE + ILLUSTRATIVE OPERATING MODEL
         </div>
         <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Hear the failure. Score it immediately.</h2>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
@@ -298,9 +319,9 @@ export function LiveSandbox() {
                 <>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-lg border bg-card p-4">
-                      <p className="font-mono text-[9px] tracking-wider text-muted-foreground">{isFinalResult ? "FINAL WORD ERROR RATE" : "PROVISIONAL WORD ERROR RATE"}</p>
+                      <p className="font-mono text-[9px] tracking-wider text-muted-foreground">{resultStatus === "final" ? "FINAL WORD ERROR RATE" : resultStatus === "incomplete" ? "INCOMPLETE WORD ERROR RATE" : "PROVISIONAL WORD ERROR RATE"}</p>
                       <p className={`mt-2 font-mono text-3xl font-semibold tracking-[-0.05em] ${(result ?? provisionalResult)!.wer === 0 ? "text-success" : (result ?? provisionalResult)!.wer > 15 ? "text-destructive" : "text-warning"}`}>{(result ?? provisionalResult)!.wer.toFixed(1)}%</p>
-                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">{(result ?? provisionalResult)!.referenceWords} REFERENCE WORDS · {isFinalResult ? "FINALIZED" : "INTERIM, MAY CHANGE"}</p>
+                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">{(result ?? provisionalResult)!.referenceWords} REFERENCE WORDS · {resultStatus === "final" ? "FINALIZED" : resultStatus === "incomplete" ? "INCOMPLETE · NOT FINALIZED" : "INTERIM, MAY CHANGE"}</p>
                     </div>
                     <div className="rounded-lg border bg-card p-4">
                       <p className="font-mono text-[9px] tracking-wider text-muted-foreground">BROWSER RECOGNITION TURNAROUND</p>
@@ -317,14 +338,14 @@ export function LiveSandbox() {
                     ))}
                   </div>
                   <div className="mt-3 rounded-lg border bg-card p-3.5">
-                    <p className="font-mono text-[9px] tracking-wider text-muted-foreground">RECOGNIZED TRANSCRIPT · {isFinalResult ? "FINAL" : "PROVISIONAL"}</p>
+                    <p className="font-mono text-[9px] tracking-wider text-muted-foreground">RECOGNIZED TRANSCRIPT · {resultStatus === "final" ? "FINAL" : resultStatus === "incomplete" ? "INCOMPLETE" : "PROVISIONAL"}</p>
                     <p className="mt-2 font-mono text-[11px] leading-6">“{transcript}”</p>
                   </div>
                 </>
               ) : (
                 <div className="mt-4 rounded-lg border border-dashed bg-card px-4 py-8 text-center">
                   <AudioLines className={`mx-auto size-6 ${simulating ? "animate-record-pulse text-info" : "text-muted-foreground"}`} />
-                  <p className="mt-3 text-[12px] font-medium">{simulating ? "Scoring acoustic and linguistic errors…" : recording ? "Speak naturally — interim words appear provisionally; final WER is set only from finalized recognition results." : "Ready for a voice sample"}</p>
+                  <p className="mt-3 text-[12px] font-medium">{simulating ? "Scoring acoustic and linguistic errors…" : recording ? "Speak naturally — interim words appear provisionally; if recognition stops before final output, the last score remains marked incomplete." : "Ready for a voice sample"}</p>
                   <p className="mx-auto mt-1 max-w-sm text-[10px] leading-4 text-muted-foreground">Your WER, edit counts, recognized transcript, and turnaround latency will appear here.</p>
                 </div>
               )}
@@ -334,6 +355,8 @@ export function LiveSandbox() {
 
         <section className="overflow-hidden rounded-xl border bg-card card-shadow" aria-labelledby="pm-lens-heading">
           <div className="border-b px-5 py-4">
+            <div className="mb-2 inline-flex rounded bg-info-soft px-2 py-1 font-mono text-[9px] font-semibold tracking-wider text-info">PROPOSED · ILLUSTRATIVE OPERATING MODEL</div>
+            <p className="mb-3 text-[10px] leading-4 text-muted-foreground">This section describes a product vision for an evaluation lifecycle. Scorecards, curation batches, training feedback, and release contracts shown below are proposed outputs—not capabilities implemented or connected in this prototype.</p>
             <div className="flex items-center gap-2.5">
               <div className="flex size-8 items-center justify-center rounded-lg bg-secondary text-foreground"><Braces className="size-4" /></div>
               <div>
