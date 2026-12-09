@@ -109,6 +109,8 @@ export function LiveSandbox() {
   function resetResult() {
     setTranscript("");
     setResult(null);
+    setProvisionalResult(null);
+    setIsFinalResult(false);
     setLatency(null);
     setElapsed(0);
     setError("");
@@ -140,14 +142,26 @@ export function LiveSandbox() {
     startTimeRef.current = performance.now();
 
     recognition.onresult = (event) => {
-      let combined = "";
+      let finalText = "";
+      let interimText = "";
       for (let index = 0; index < event.results.length; index += 1) {
-        combined += `${event.results[index]![0].transcript} `;
+        const item = event.results[index]!;
+        if (item.isFinal) finalText += `${item[0].transcript} `;
+        else interimText += `${item[0].transcript} `;
       }
-      const nextTranscript = combined.trim();
-      setTranscript(nextTranscript);
-      setResult(calculateWer(selected.prompt, nextTranscript));
+      const finalTranscript = finalText.trim();
+      const visibleTranscript = [finalTranscript, interimText.trim()].filter(Boolean).join(" ");
+      setTranscript(visibleTranscript);
+      setProvisionalResult(visibleTranscript ? calculateWer(selected.prompt, visibleTranscript) : null);
       setLatency(Math.round(performance.now() - startTimeRef.current));
+      if (finalTranscript && !interimText.trim()) {
+        setResult(calculateWer(selected.prompt, finalTranscript));
+        setProvisionalResult(null);
+        setIsFinalResult(true);
+      } else {
+        setResult(null);
+        setIsFinalResult(false);
+      }
     };
     recognition.onerror = (event) => {
       const message = event.error === "not-allowed"
@@ -159,6 +173,7 @@ export function LiveSandbox() {
     recognition.onend = () => {
       setRecording(false);
       setLatency(Math.round(performance.now() - startTimeRef.current));
+      setProvisionalResult(null);
     };
 
     try {
@@ -184,6 +199,7 @@ export function LiveSandbox() {
     simulationTimerRef.current = window.setTimeout(() => {
       setTranscript(selected.simulated);
       setResult(calculateWer(selected.prompt, selected.simulated));
+      setIsFinalResult(true);
       setIsFinalResult(true);
       setLatency(selected.latency);
       setElapsed(selected.latency);
