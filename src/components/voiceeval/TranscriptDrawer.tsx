@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Check, Clock3, Pause, Play, X } from "lucide-react";
 
 import { BASELINE, CANDIDATE } from "@/data/eval-data";
-import { diffWords, formatDuration, type DiffPart, type EvalCase } from "@/lib/eval-logic";
+import { diffWords, formatDuration, type DiffPart, type EvalCase, type FailureCategory, type ProbeReview, type ReviewDisposition, type ReviewStatus } from "@/lib/eval-logic";
 
 interface TranscriptDrawerProps {
   evalCase: EvalCase | null;
@@ -116,8 +116,8 @@ function Waveform({ evalCase }: { evalCase: EvalCase }) {
   );
 }
 
-export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }: TranscriptDrawerProps) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, review, onUpdateReview, onClose }: TranscriptDrawerProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);\n  const currentReview: ProbeReview = review ?? { category: "", status: "Needs review", owner: "", note: "", disposition: "" };\n  const patchReview = (patch: Partial<ProbeReview>) => { if (evalCase) onUpdateReview(evalCase.id, { ...currentReview, ...patch }); };
 
   useEffect(() => {
     if (!evalCase) return;
