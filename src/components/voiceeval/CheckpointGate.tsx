@@ -91,8 +91,8 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
           <p className="mt-1 max-w-2xl text-[10px] leading-4 text-muted-foreground">WER is word error rate. p95 TTFA is the 95th-percentile time to first audio; lower is faster. The WER summary is a sample-count-weighted calculation from the slice fixtures below; it is an estimate, not a corpus-level WER. The other KPI values remain illustrative fixtures.</p>
         </div>
         <div className="shrink-0 font-mono text-[10px] leading-4 text-muted-foreground sm:text-right">
-          <p>EVAL RUN · EV-2026-1209-084</p>
-          <p>09 DEC 2026 · 14:32 UTC</p>
+          <p>ILLUSTRATIVE RUN · EV-DEMO-084</p>
+          <p>DATASET V1 · POLICY 04 · FIXTURE</p>
         </div>
       </div>
 
@@ -111,12 +111,12 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
                   RELEASE GATE · {rules.length - failedRules.length}/{rules.length} RULES SATISFIED
                 </p>
                 <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em] sm:text-[22px]">
-                  {passed ? "PASS — Ready for Production" : "BLOCKED — Regression Detected"}
+                  {passed ? "PASS — Demo Release Policy Satisfied" : "BLOCKED — Demo Release Policy Failed"}
                 </h3>
                 <p className="mt-1.5 text-[12px] leading-5 text-muted-foreground">
                   {passed
-                    ? `All ${rules.length} release rules pass. Candidate p95 TTFA is ${CANDIDATE_P95} ms, ${latencyHeadroom} ms inside the ${maxLatency} ms budget; the worst slice WER regression is within the configured limit.`
-                    : `Promotion is blocked by ${failedRules.length} of ${rules.length} release rules. ${failedRules.map((rule) => rule.detail).join(". ")}.`}
+                    ? `All ${rules.length} illustrative policy rules pass for this fixture dataset. Candidate p95 TTFA is ${CANDIDATE_P95} ms, ${latencyHeadroom} ms inside the ${maxLatency} ms budget; the worst slice WER regression is within the configured limit. This is not a live model-promotion decision.`
+                    : `The demo policy fails ${failedRules.length} of ${rules.length} rules for this fixture dataset. ${failedRules.map((rule) => rule.detail).join(". ")}. This is not a live model-promotion decision.`}
                 </p>
               </div>
             </div>
