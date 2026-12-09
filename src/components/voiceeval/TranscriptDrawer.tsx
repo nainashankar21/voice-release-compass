@@ -15,7 +15,7 @@ function TranscriptDiff({ reference, hypothesis }: { reference: string; hypothes
   const parts = useMemo(() => diffWords(reference, hypothesis), [reference, hypothesis]);
 
   return (
-    <p className="font-mono text-[11px] leading-6 tracking-[-0.015em]">
+    <p className="whitespace-pre-wrap font-mono text-[11px] leading-6 tracking-[-0.015em]">
       {parts.map((part, index) => {
         const next = parts[index + 1];
         const numericPunctuation = /^[.:]$/.test(part.text) && Boolean(next && /^\d/.test(next.text));
