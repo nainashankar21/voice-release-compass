@@ -8,7 +8,8 @@ export type WorkspaceTab = "checkpoint" | "runs" | "sandbox";
 interface AppHeaderProps {
   activeTab: WorkspaceTab;
   onTabChange: (tab: WorkspaceTab) => void;
-  queuedCases: Set<string>;\n  onToggleQueued: (id: string) => void;
+  queuedCases: Set<string>;
+  onToggleQueued: (id: string) => void;
 }
 
 const tabs = [
