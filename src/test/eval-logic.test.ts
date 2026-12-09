@@ -1,7 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateWer, diffWords, evaluateReleaseGate } from "@/lib/eval-logic";
+import { calculateSampleWeightedWer, calculateWer, diffWords, evaluateReleaseGate } from "@/lib/eval-logic";
 import { sliceSummaries } from "@/data/eval-data";
+
+describe("sample-weighted slice WER", () => {
+  it("weights each slice WER by its represented sample count", () => {
+    const slices = [
+      { id: "conversation" as const, name: "A", shortName: "A", samples: 1, baselineWer: 8, candidateWer: 10, baselineLatency: 500, candidateLatency: 510 },
+      { id: "noise" as const, name: "B", shortName: "B", samples: 3, baselineWer: 4, candidateWer: 5, baselineLatency: 520, candidateLatency: 530 },
+    ];
+
+    expect(calculateSampleWeightedWer(slices, "baselineWer")).toBe(5);
+    expect(calculateSampleWeightedWer(slices, "candidateWer")).toBe(6.25);
+  });
+
+  it("rejects empty slices and invalid sample counts", () => {
+    expect(() => calculateSampleWeightedWer([], "candidateWer")).toThrow("At least one slice");
+    expect(() => calculateSampleWeightedWer([
+      { id: "noise", name: "Noise", shortName: "Noise", samples: 0, baselineWer: 1, candidateWer: 1, baselineLatency: 500, candidateLatency: 500 },
+    ], "candidateWer")).toThrow("positive, finite sample count");
+  });
+});
 
 describe("release gate rules", () => {
   it("passes at the requested 650 ms and 1.5% defaults", () => {
