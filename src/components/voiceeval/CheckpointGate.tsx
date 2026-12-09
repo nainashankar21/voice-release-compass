@@ -80,8 +80,9 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
           </div>
           <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Ship with evidence, not instinct.</h2>
           <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-            Compare illustrative fixture metrics for {CANDIDATE} and {BASELINE} across four adversarial slices. The sample counts are represented fixture totals, not records loaded from a live evaluation run.
+            Compare illustrative fixture metrics for {CANDIDATE} and {BASELINE} across four adversarial slices. Sample counts are represented fixture totals, not records from a live evaluation run.
           </p>
+          <p className="mt-1 max-w-2xl text-[10px] leading-4 text-muted-foreground">WER is word error rate. p95 TTFA is the 95th-percentile time to first audio; lower is faster. Aggregate KPI fixtures are separate from the slice calculations below.</p>
         </div>
         <div className="shrink-0 font-mono text-[10px] leading-4 text-muted-foreground sm:text-right">
           <p>EVAL RUN · EV-2026-1209-084</p>
@@ -141,7 +142,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
             <div className="space-y-6">
               <label className="block">
                 <span className="flex items-center justify-between gap-3">
-                  <span className="text-[12px] font-medium">Max p95 Latency</span>
+                  <span className="text-[12px] font-medium">Max p95 TTFA</span>
                   <span className="rounded-md border bg-card px-2 py-1 font-mono text-[12px] font-semibold">{maxLatency} ms</span>
                 </span>
                 <input
