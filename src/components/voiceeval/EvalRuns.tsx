@@ -38,7 +38,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           </div>
           <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Find the exact word that broke.</h2>
           <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-            Inspect illustrative adversarial probes and compare aligned transcripts. A regression means candidate WER is higher than baseline; curation is a local simulated queue.
+            Inspect illustrative adversarial probes and compare aligned transcripts. A regression means candidate WER is higher than baseline. Per-probe TTFA values are fixture timings, not p95 statistics; curation is a local simulated queue.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2">
@@ -115,7 +115,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                   <span className="text-muted-foreground">{sliceLabels[item.slice]} · {item.duration.toFixed(1)}s</span>
                   <span className={regression ? "font-semibold text-destructive" : "font-semibold text-success"}>{regression ? "Regression" : delta < 0 ? "Improved" : "Stable"} · Δ {delta > 0 ? "+" : ""}{delta.toFixed(1)}% WER</span>
                 </span>
-                <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Candidate WER {item.candidateWer.toFixed(1)}% · TTFA {item.candidateVad + item.candidateInference} ms</span>
+                <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Candidate WER {item.candidateWer.toFixed(1)}% · Probe TTFA {item.candidateVad + item.candidateInference} ms</span>
               </button>
             );
           })}
@@ -129,7 +129,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                 <th className="px-4 py-3 text-right font-medium">DURATION</th>
                 <th className="px-4 py-3 text-right font-medium">CANDIDATE WER</th>
                 <th className="px-4 py-3 text-right font-medium">Δ WER</th>
-                <th className="px-4 py-3 text-right font-medium">p95 TTFA</th>
+                <th className="px-4 py-3 text-right font-medium">PROBE TTFA</th>
                 <th className="px-4 py-3 text-right font-medium">STATUS</th>
                 <th className="w-10 px-3 py-3"><span className="sr-only">Inspect</span></th>
               </tr>
@@ -174,7 +174,6 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           </div>
         )}
         <div className="flex items-center justify-between border-t bg-background px-5 py-2.5 font-mono text-[9px] text-muted-foreground">
-          <span>SHOWING {filteredCases.length} OF {evalCases.length} PROBES</span>
           <span>SELECT A PROBE TITLE TO INSPECT</span>
         </div>
       </section>
