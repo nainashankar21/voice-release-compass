@@ -296,9 +296,9 @@ export function LiveSandbox() {
                 <>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-lg border bg-card p-4">
-                      <p className="font-mono text-[9px] tracking-wider text-muted-foreground">WORD ERROR RATE</p>
-                      <p className={`mt-2 font-mono text-3xl font-semibold tracking-[-0.05em] ${result.wer === 0 ? "text-success" : result.wer > 15 ? "text-destructive" : "text-warning"}`}>{result.wer.toFixed(1)}%</p>
-                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">{result.referenceWords} REFERENCE WORDS</p>
+                      <p className="font-mono text-[9px] tracking-wider text-muted-foreground">{isFinalResult ? "FINAL WORD ERROR RATE" : "PROVISIONAL WORD ERROR RATE"}</p>
+                      <p className={`mt-2 font-mono text-3xl font-semibold tracking-[-0.05em] ${(result ?? provisionalResult)!.wer === 0 ? "text-success" : (result ?? provisionalResult)!.wer > 15 ? "text-destructive" : "text-warning"}`}>{(result ?? provisionalResult)!.wer.toFixed(1)}%</p>
+                      <p className="mt-1 font-mono text-[9px] text-muted-foreground">{(result ?? provisionalResult)!.referenceWords} REFERENCE WORDS · {isFinalResult ? "FINALIZED" : "INTERIM, MAY CHANGE"}</p>
                     </div>
                     <div className="rounded-lg border bg-card p-4">
                       <p className="font-mono text-[9px] tracking-wider text-muted-foreground">BROWSER RECOGNITION TURNAROUND</p>
