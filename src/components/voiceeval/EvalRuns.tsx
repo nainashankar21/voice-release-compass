@@ -15,13 +15,15 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
   const [sliceFilter, setSliceFilter] = useState<"all" | SliceId>("all");
   const [query, setQuery] = useState("");
   const regressionCount = evalCases.filter((item) => item.candidateWer > item.baselineWer).length;
+  const hasActiveFilters = regressionFilter !== "all" || sliceFilter !== "all" || query.trim().length > 0;
+  const clearFilters = () => { setQuery(""); setSliceFilter("all"); setRegressionFilter("all"); };
 
   const filteredCases = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return evalCases.filter((item) => {
       if (regressionFilter === "regressions" && item.candidateWer <= item.baselineWer) return false;
       if (sliceFilter !== "all" && item.slice !== sliceFilter) return false;
-      if (normalizedQuery && !`${item.id} ${item.title} ${item.groundTruth} ${item.language}`.toLocaleLowerCase().includes(normalizedQuery)) return false;
+      if (normalizedQuery && !`${item.id} ${item.title} ${item.groundTruth} ${item.baseline} ${item.candidate} ${item.language}`.toLocaleLowerCase().includes(normalizedQuery)) return false;
       return true;
     });
   }, [query, regressionFilter, sliceFilter]);
@@ -77,7 +79,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search ID, transcript, language…"
+                placeholder="Search ID, any transcript, language…"
                 aria-label="Search evaluation probes"
                 className="focus-ring h-8 w-full rounded-md border bg-background pl-8 pr-3 text-[11px] placeholder:text-muted-foreground sm:w-64"
               />
@@ -89,6 +91,16 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           </div>
         </div>
 
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-2 border-b bg-background px-4 py-3" aria-label="Active filters">
+            <span className="font-mono text-[9px] font-semibold tracking-wide text-muted-foreground">ACTIVE FILTERS</span>
+            {regressionFilter === "regressions" && <span className="rounded-full border bg-card px-2.5 py-1 text-[10px]">Regressions only</span>}
+            {sliceFilter !== "all" && <span className="rounded-full border bg-card px-2.5 py-1 text-[10px]">{sliceLabels[sliceFilter]}</span>}
+            {query.trim() && <span className="max-w-full truncate rounded-full border bg-card px-2.5 py-1 text-[10px]">Search: “{query.trim()}”</span>}
+            <button type="button" onClick={clearFilters} className="focus-ring rounded text-[10px] font-medium text-info underline underline-offset-4">Clear filters</button>
+          </div>
+        )}
+        <p className="border-b px-5 py-2 font-mono text-[9px] text-muted-foreground" aria-live="polite">SHOWING {filteredCases.length} OF {evalCases.length} PROBES</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse text-left">
             <thead>
@@ -109,7 +121,7 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
                 const regression = delta > 0;
                 const totalLatency = item.candidateVad + item.candidateInference;
                 return (
-                  <tr key={item.id} onClick={() => onInspect(item)} className="group cursor-pointer border-b transition-colors last:border-0 hover:bg-info-soft/25">
+                  <tr key={item.id} className="group border-b transition-colors last:border-0 hover:bg-info-soft/25">
                     <td className="px-5 py-3.5">
                       <button type="button" onClick={() => onInspect(item)} className="focus-ring block rounded text-left" aria-label={`Inspect ${item.id}: ${item.title}`}>
                         <span className="font-mono text-[9px] font-medium text-info">{item.id}</span>
@@ -139,12 +151,12 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           <div className="border-b px-5 py-12 text-center">
             <Search className="mx-auto size-5 text-muted-foreground" />
             <p className="mt-3 text-[12px] font-medium">No probes match these filters</p>
-            <button type="button" onClick={() => { setQuery(""); setSliceFilter("all"); setRegressionFilter("all"); }} className="focus-ring mt-2 rounded text-[11px] font-medium text-info underline underline-offset-4">Clear all filters</button>
+            <button type="button" onClick={clearFilters} className="focus-ring mt-2 rounded text-[11px] font-medium text-info underline underline-offset-4">Clear all filters</button>
           </div>
         )}
         <div className="flex items-center justify-between border-t bg-background px-5 py-2.5 font-mono text-[9px] text-muted-foreground">
           <span>SHOWING {filteredCases.length} OF {evalCases.length} PROBES</span>
-          <span>CLICK ANY ROW TO INSPECT</span>
+          <span>SELECT A PROBE TITLE TO INSPECT</span>
         </div>
       </section>
     </div>
