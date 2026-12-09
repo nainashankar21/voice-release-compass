@@ -71,6 +71,7 @@ function Waveform({ evalCase }: { evalCase: EvalCase }) {
 
   return (
     <div className="rounded-lg border bg-background p-3">
+      <p className="mb-2 text-[10px] leading-4 text-muted-foreground">Simulated audio timeline · no audio recording is attached or played. The waveform and timer illustrate probe duration only.</p>
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -79,7 +80,7 @@ function Waveform({ evalCase }: { evalCase: EvalCase }) {
             setPlaying((value) => !value);
           }}
           className="focus-ring flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform hover:scale-105"
-          aria-label={playing ? "Pause simulated playback" : "Play simulated audio"}
+          aria-label={playing ? "Pause simulated timeline" : "Play simulated timeline"}
         >
           {playing ? <Pause className="size-3.5 fill-current" /> : <Play className="ml-0.5 size-3.5 fill-current" />}
         </button>
@@ -125,7 +126,24 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab") {
+        const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-labelledby="drawer-title"]');
+        const focusable = dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+        if (!focusable?.length) return;
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKey);
     return () => {
@@ -161,9 +179,9 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-background px-3 py-2.5 font-mono text-[9px] text-muted-foreground">
             <span className="font-semibold text-foreground">DIFF LEGEND</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-sm bg-diff-delete" />Deletion</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-sm bg-diff-insert" />Insertion</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-sm bg-diff-substitute" />Substitution</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-sm bg-diff-delete" />Missing from output</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-sm bg-diff-insert" />Extra in output</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-sm bg-diff-substitute" />Ground truth → output</span>
           </div>
 
           <section>
@@ -226,9 +244,9 @@ export function TranscriptDrawer({ evalCase, isQueued, onToggleQueued, onClose }
             className={`focus-ring flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-[12px] font-medium transition-colors ${isQueued ? "border-info/25 bg-info-soft text-info" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
           >
             {isQueued ? <Check className="size-4" /> : <Bookmark className="size-4" />}
-            {isQueued ? "Queued for Training Curation" : "Flag for Training Curation"}
+            {isQueued ? "Added to simulated curation queue" : "Add to simulated curation queue"}
           </button>
-          <p className="mt-2 text-center text-[10px] text-muted-foreground">Adds this probe to the next human-reviewed training batch.</p>
+          <p className="mt-2 text-center text-[10px] text-muted-foreground">Local prototype state only: adds or removes this probe from the simulated queue. No dataset or training batch is created.</p>
         </div>
       </aside>
     </div>
