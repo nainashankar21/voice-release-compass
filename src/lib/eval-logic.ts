@@ -11,7 +11,7 @@ export interface SliceSummary {
   candidateLatency: number;
 }
 
-export interface EvalCase {
+export type ReviewStatus = "Needs review" | "In review" | "Reviewed";\nexport type FailureCategory = "Recognition / transcription" | "Endpointing / latency" | "Barge-in / turn-taking" | "Speaker attribution" | "Entity / number accuracy" | "Multilingual / code-switching";\nexport type ReviewDisposition = "Investigate further" | "Add to simulated curation queue" | "Accepted limitation" | "";\nexport interface ProbeReview { category: FailureCategory | ""; status: ReviewStatus; owner: string; note: string; disposition: ReviewDisposition; }\n\nexport interface EvalCase {
   id: string;
   title: string;
   slice: SliceId;
