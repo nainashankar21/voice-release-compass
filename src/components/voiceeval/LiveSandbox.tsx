@@ -82,7 +82,9 @@ export function LiveSandbox() {
   const [recording, setRecording] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [transcript, setTranscript] = useState("");
-  const [result, setResult] = useState<WerResult | null>(null);\n  const [provisionalResult, setProvisionalResult] = useState<WerResult | null>(null);\n  const [isFinalResult, setIsFinalResult] = useState(false);
+  const [result, setResult] = useState<WerResult | null>(null);
+  const [provisionalResult, setProvisionalResult] = useState<WerResult | null>(null);
+  const [isFinalResult, setIsFinalResult] = useState(false);
   const [latency, setLatency] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
@@ -181,7 +183,8 @@ export function LiveSandbox() {
     startTimeRef.current = performance.now();
     simulationTimerRef.current = window.setTimeout(() => {
       setTranscript(selected.simulated);
-      setResult(calculateWer(selected.prompt, selected.simulated));\n      setIsFinalResult(true);
+      setResult(calculateWer(selected.prompt, selected.simulated));
+      setIsFinalResult(true);
       setLatency(selected.latency);
       setElapsed(selected.latency);
       setSimulating(false);
