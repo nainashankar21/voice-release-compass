@@ -38,3 +38,15 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Prototype scope and data disclosures
+
+This repository is a client-side product prototype. Its checkpoint comparisons, aggregate KPI cards, slice summaries, 650 represented sample counts, and 12 detailed probes are illustrative local fixtures; they are not the output of live model evaluations or a connected evaluation dataset. The aggregate KPI cards are separately authored illustrative values and are not calculated from the displayed slice rows. No statistical confidence intervals are calculated.
+
+The Live Sandbox has two distinct paths:
+
+- **Browser Speech Recognition Probe:** uses the browser's Web Speech Recognition API where supported and calculates WER in the page against a selected reference prompt. This evaluates browser recognition output, not the selected candidate checkpoint or David AI model. Audio processing and transmission depend on browser/platform implementation and settings; the prototype cannot guarantee that audio remains on-device.
+- **Simulated Voice Sample:** displays a preset transcript and fixture latency. It does not capture or process speech.
+
+The transcript inspector's waveform and playback timer are illustrative only; no audio recording is attached or played. The curation queue is local UI state and does not create a dataset, submit examples for human review, or trigger model training. The platform SLA values are example targets, not measured service performance. Release-policy slider changes are temporary browser state and reset on refresh.
