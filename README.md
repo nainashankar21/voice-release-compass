@@ -1,59 +1,81 @@
 # VoiceEval Studio
 
-VoiceEval Studio is a client-side evaluation and checkpoint release workbench prototype for voice AI models and conversational agents. It demonstrates three connected workflows:
+**Live prototype:** https://voice-model-eval.vercel.app  
+**Source code:** https://github.com/nainashankar21/voice-release-compass
 
-1. **Checkpoint Gate & Slice Summary** — compare illustrative candidate and baseline metrics across four evaluation slices, adjust a two-rule demo release policy, and inspect the reasons for a pass or block. Candidate and baseline are static labels, not live model selectors.
-2. **Eval Runs & Transcript Diff Inspector** — search, filter, and sort 12 detailed example probes; inspect original ground-truth/baseline/candidate transcript text with normalized word alignment; and record local failure category, review status, owner, notes, and disposition alongside a simulated curation queue.
-3. **Live Mic Sandbox & PM Evals Lens** — evaluate browser speech-recognition output against a reference prompt where supported, or run a preset simulated example. This is not an evaluation of the selected candidate checkpoint or David AI model.
+VoiceEval Studio is a product prototype for evaluating voice AI systems and making evidence-aware checkpoint release decisions. It brings together a release gate, slice-level evaluation review, transcript inspection, and a browser-based voice probe in one workbench.
 
-## Development
+The artifact is designed to demonstrate product thinking around voice-model quality, evaluation workflows, regression detection, human review, and release governance. It is a front-end simulation using illustrative fixtures—not a production evaluation service and not connected to David AI or another live model provider.
 
-Requires Bun (the repository includes a Bun lockfile).
+## Explore the prototype
+
+### 1. Checkpoint Gate
+Compare an illustrative candidate checkpoint (`v2.4-rc2`) with a production baseline (`v2.3-prod`). Review four evaluation slices, adjust the demo regression thresholds for p95 time to first audio (TTFA) and slice word error rate (WER), and see why the release policy passes or blocks. Candidate and baseline names are fixed labels, not live model selectors.
+
+### 2. Eval Runs and transcript inspection
+Explore 12 detailed example probes. Search, filter, and sort cases by WER regression, candidate WER, probe duration, or candidate probe latency. Open a probe to compare ground truth, baseline, and candidate transcripts, inspect normalized word alignment while retaining the original transcript text, and review the illustrative timing visualization.
+
+The failure-review fields support a lightweight local workflow: categorize a failure, set its review status, optionally assign an owner, add a note, and choose a disposition. The **Simulated Queue** control in the app header opens the current curation queue and lets you remove queued probes.
+
+### 3. Live Mic Sandbox
+Where supported, use browser speech recognition to compare recognized text with a selected reference prompt. Interim recognition is marked provisional; the score is finalized when the browser supplies final recognition output. A separate simulated voice sample uses a preset transcript and fixture latency without capturing speech.
+
+This sandbox evaluates browser recognition output. It does **not** send audio to or evaluate the candidate checkpoint or a David AI model.
+
+### 4. PM Evals Lens
+Use the product-oriented evaluation view to connect quality signals, release considerations, and example service-level targets. The displayed SLA values are illustrative targets, not measured service performance.
+
+## How to interpret the data
+
+Transparency about what is—and is not—measured is part of the prototype.
+
+- **Local fixtures, not live evaluation results.** Checkpoint comparisons, aggregate KPI cards, slice summaries, the 650 represented sample counts, the 12 detailed probes, run identifiers, dataset labels, and policy labels are illustrative data bundled with the client. The 12 probes are examples; they are not 650 individually inspectable or live-evaluated records.
+- **WER calculations.** Per-probe baseline and candidate WER are calculated from the exact ground-truth and transcript strings shown in the inspector, using shared normalized word-tokenization logic. The transcript diff uses the same normalization for alignment but displays original casing and punctuation. Normalization uses NFKC, case folding, and lightweight tokenization that preserves internal hyphens, decimal/grouping separators, apostrophes, and email/domain punctuation. It is not a locale-aware production tokenizer; numeric and identifier strings are not converted into equivalent values (for example, `38.6` remains distinct from `38`).
+- **Aggregate WER.** The sample-weighted slice WER summary is an estimate calculated from the displayed slice WER values and represented sample counts. It is not exact corpus-level WER because per-utterance reference-word totals are not available. Exact corpus WER requires total substitutions, deletions, and insertions divided by the total number of reference words.
+- **Latency metrics.** Per-probe latency values are fixture sums of VAD endpointing and inference, not percentile measurements. p95 TTFA is a separate, authored checkpoint-level fixture metric. No statistical confidence intervals are calculated.
+- **Voice and audio behavior.** Browser recognition uses the browser's Web Speech Recognition API where available. Audio processing and transmission depend on browser, platform, and settings; the prototype cannot guarantee that audio remains on-device. The simulated sample uses a preset transcript and does not capture or process speech.
+- **Illustrative playback.** The transcript inspector's waveform and playback timer are visual aids only; no audio recording is attached or played.
+- **Local-only review state.** The curation queue and failure-review fields (category, status, optional owner, reviewer note, and disposition) are in-memory browser state for the current page session. They do not persist to a backend, assign a real reviewer, create a dataset, submit examples for human review, or trigger model training. Refreshing the page resets this state.
+- **Demo release policy.** The release gate reports whether the illustrative policy passes. It does not make a live model-promotion decision. Threshold slider changes are temporary browser state and reset on refresh.
+
+## Technology
+
+- React 19 and TypeScript
+- Vite 8 and TanStack Start / TanStack Router
+- Tailwind CSS 4, Radix UI components, and Lucide icons
+- Vitest and Testing Library for automated tests
+- Bun for dependency installation and local development
+
+The repository includes local fixture data and browser-side evaluation logic. There is no application backend or live model-evaluation integration.
+
+## Run locally
+
+Requires Bun.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
+git clone https://github.com/nainashankar21/voice-release-compass.git
+cd voice-release-compass
 bun install
 bun run dev
 ```
 
 Useful commands:
 
-- `bun run lint` — ESLint
-- `bun run typecheck` — TypeScript validation
-- `bun run test` — Vitest suite
-- `bun run build` — production build (set `VERCEL=1` to exercise the Vercel Nitro preset)
+| Command | Purpose |
+| --- | --- |
+| `bun run dev` | Start the local development server |
+| `bun run lint` | Run ESLint |
+| `bun run typecheck` | Run TypeScript validation |
+| `bun run test` | Run the Vitest test suite |
+| `bun run build` | Create a production build |
 
+## Repository and deployment
 
-This project was built with [Lovable](https://lovable.dev).
+- The default development branch is `main`.
+- The live prototype is deployed on Vercel at https://voice-model-eval.vercel.app.
+- GitHub Actions runs the repository's validation workflow for code changes, including linting, type checking, tests, and a Vercel-oriented production build.
+- The live site is a deployed instance of this prototype; its illustrative data and local-only state limitations described above also apply there.
 
-## Build with Lovable
+---
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/eb30a5c4-0795-4eb9-94d8-4df77f9de22c).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
-
-
-## Prototype scope and data disclosures
-
-This repository is a client-side product prototype. Its checkpoint comparisons, aggregate KPI cards, slice summaries, 650 represented sample counts, and 12 detailed probes are illustrative local fixtures; they are not the output of live model evaluations or a connected evaluation dataset. Per-probe baseline and candidate WER are calculated from the exact ground-truth and transcript strings shown in the inspector, using the shared normalized word-tokenization logic. The transcript diff uses the same normalization for alignment while displaying original transcript casing and punctuation. Normalization uses NFKC, case folding, and tokenization that preserves internal hyphens, decimal/grouping separators, apostrophes, and email/domain punctuation; this remains a lightweight heuristic, not a locale-aware production tokenizer. Numeric and identifier strings are not converted into equivalent values (for example, `38.6` remains distinct from `38`). The sample-weighted slice WER summary is calculated separately from the displayed slice WER values and represented sample counts. It is a slice-weighted estimate, not exact corpus-level WER, because per-utterance reference-word totals are not available. Turn-taking, diarization, and p95 TTFA KPI values remain separately authored illustrative fixtures. No statistical confidence intervals are calculated.
-
-The Live Sandbox has two distinct paths. Browser recognition interim text is labeled provisional; its provisional WER is replaced by a finalized score only when the browser emits finalized recognition output. Browser API lifecycle and permission behavior vary by implementation.\n\nThe Live Sandbox has two distinct paths:
-
-- **Browser Speech Recognition Probe:** uses the browser's Web Speech Recognition API where supported and calculates WER in the page against a selected reference prompt. This evaluates browser recognition output, not the selected candidate checkpoint or David AI model. Audio processing and transmission depend on browser/platform implementation and settings; the prototype cannot guarantee that audio remains on-device.
-- **Simulated Voice Sample:** displays a preset transcript and fixture latency. It does not capture or process speech.
-
-The transcript inspector's waveform and playback timer are illustrative only; no audio recording is attached or played. Per-probe latency values are fixture sums of VAD endpointing and inference, not percentile measurements; p95 TTFA is a separate checkpoint-level fixture metric. Ground-truth transcripts are reference text fixtures, not independently verified production evaluation records. The curation queue and failure-review fields (category, status, optional owner, reviewer note, and disposition) are local in-memory UI state for the current page session. They do not persist to a backend, assign a real reviewer, create a dataset, submit examples for human review, or trigger model training. Sorting supports largest WER regression, highest candidate WER, longest probe duration, and highest candidate probe latency; sorting combines with search and filters and uses stable probe-ID tie-breaking. The platform SLA values are example targets, not measured service performance. The release gate reports whether the illustrative demo policy passes; it is not a live model-promotion decision. The run identifier, dataset label, policy label, and represented sample counts are illustrative metadata, not a reproducible backend evaluation record. Release-policy slider changes are temporary browser state and reset on refresh.
+This is an exploratory product artifact intended to make voice evaluation and release-workflow decisions tangible. It should be read as a demonstration of workflow design and product judgment, not as a claim of production model performance or an integrated evaluation platform.
