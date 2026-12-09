@@ -90,7 +90,7 @@ export function LiveSandbox() {
   const [error, setError] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const simulationTimerRef = useRef<number | null>(null);
-  const startTimeRef = useRef(0);
+  const startTimeRef = useRef(0);\n  const latestTranscriptRef = useRef("");
   const selected = referencePrompts.find((prompt) => prompt.id === selectedId) ?? referencePrompts[0]!;
 
   useEffect(() => {
@@ -151,7 +151,7 @@ export function LiveSandbox() {
       }
       const finalTranscript = finalText.trim();
       const visibleTranscript = [finalTranscript, interimText.trim()].filter(Boolean).join(" ");
-      setTranscript(visibleTranscript);
+      setTranscript(visibleTranscript);\n      latestTranscriptRef.current = visibleTranscript;
       setProvisionalResult(visibleTranscript ? calculateWer(selected.prompt, visibleTranscript) : null);
       setLatency(Math.round(performance.now() - startTimeRef.current));
       if (finalTranscript && !interimText.trim()) {
