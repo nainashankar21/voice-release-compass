@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
       { title: "VoiceEval Studio — Checkpoint release workbench" },
       { name: "description", content: "Gate voice AI checkpoints, inspect transcript-level regressions, curate failures, and score live speech samples in VoiceEval Studio." },
       { property: "og:title", content: "VoiceEval Studio — Checkpoint release workbench" },
-      { property: "og:description", content: "A production-grade evaluation workspace for voice AI quality, latency, slice regressions, and live speech scoring." },
+      { property: "og:description", content: "An interactive prototype for voice AI evaluation, regression triage, and checkpoint release workflows." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
