@@ -43,7 +43,7 @@ function Index() {
     <div className="min-h-screen bg-background">
       <AppHeader activeTab={activeTab} onTabChange={setActiveTab} queuedCount={queuedCases.size} />
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div role="tabpanel" aria-label={activeTab === "checkpoint" ? "Checkpoint Gate and Slice Summary" : activeTab === "runs" ? "Eval Runs and Transcript Diff Inspector" : "Live Mic Sandbox and PM Evals Lens"}>
+        <div id="workspace-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
           {activeTab === "checkpoint" && (
             <CheckpointGate
               maxLatency={maxLatency}
