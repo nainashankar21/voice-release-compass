@@ -41,10 +41,15 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
             Inspect illustrative adversarial probes and compare aligned transcripts. A regression means candidate WER is higher than baseline. Per-probe TTFA values are fixture timings, not p95 statistics; curation is a local simulated queue.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2">
-          <TriangleAlert className="size-4 text-destructive" />
-          <span className="text-[11px] text-muted-foreground">Candidate regressions</span>
-          <span className="font-mono text-[12px] font-semibold text-destructive">{regressionCount}</span>
+        <div className="flex flex-col gap-1.5 rounded-lg border bg-card px-3 py-2">
+          <div className="flex items-center gap-2">
+            <TriangleAlert className="size-4 text-destructive" aria-hidden="true" />
+            <span className="text-[11px] text-muted-foreground">Candidate regressions</span>
+            <span className="font-mono text-[12px] font-semibold text-destructive">{regressionCount} / {evalCases.length} probes</span>
+          </div>
+          <p className="text-[10px] leading-4 text-muted-foreground">
+            Count across the full illustrative evaluation set; it does not change with filters.
+          </p>
         </div>
       </div>
 
