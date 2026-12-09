@@ -17,7 +17,9 @@ const tabs = [
   { id: "sandbox" as const, label: "Live Mic Sandbox & PM Evals Lens", shortLabel: "Live Sandbox", icon: Mic2 },
 ];
 
-export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProps) {
+export function AppHeader({ activeTab, onTabChange, queuedCases, onToggleQueued }: AppHeaderProps) {
+  const [queueOpen, setQueueOpen] = useState(false);
+  const queuedItems = evalCases.filter((item) => queuedCases.has(item.id));
   const tabRefs = useRef<Partial<Record<WorkspaceTab, HTMLButtonElement>>>({});
 
   return (
