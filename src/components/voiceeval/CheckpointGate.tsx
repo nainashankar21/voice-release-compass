@@ -80,7 +80,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
           </div>
           <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-[28px]">Ship with evidence, not instinct.</h2>
           <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-            Compare {CANDIDATE} against {BASELINE} across 650 production-like conversations and four adversarial slices.
+            Compare illustrative fixture metrics for {CANDIDATE} and {BASELINE} across four adversarial slices. The sample counts are represented fixture totals, not records loaded from a live evaluation run.
           </p>
         </div>
         <div className="shrink-0 font-mono text-[10px] leading-4 text-muted-foreground sm:text-right">
@@ -133,7 +133,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h4 className="text-[12px] font-semibold">Release policy</h4>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">Tune thresholds to test gate sensitivity.</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">Adjust the demo policy to see how the release decision changes. Changes are temporary and reset on refresh.</p>
               </div>
               <span className="rounded border bg-card px-2 py-1 font-mono text-[9px] text-muted-foreground">POLICY 04</span>
             </div>
@@ -182,7 +182,7 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
       <section aria-labelledby="kpi-heading">
         <div className="mb-3 flex items-center justify-between">
           <h3 id="kpi-heading" className="text-[12px] font-semibold">Candidate delta summary</h3>
-          <span className="font-mono text-[9px] tracking-wide text-muted-foreground">CANDIDATE VS. PRODUCTION BASELINE</span>
+          <span className="font-mono text-[9px] tracking-wide text-muted-foreground">ILLUSTRATIVE AGGREGATE FIXTURES · NOT DERIVED FROM SLICE ROWS</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {kpis.map((kpi) => {
@@ -216,9 +216,9 @@ export function CheckpointGate({ maxLatency, maxRegression, onMaxLatencyChange, 
         <div className="flex flex-col gap-1 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <h3 id="slice-heading" className="text-[13px] font-semibold">Slice breakdown</h3>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Targeted performance across high-risk conversational conditions.</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Illustrative slice-level WER and latency comparisons. WER = word error rate; positive delta means more errors.</p>
           </div>
-          <span className="font-mono text-[9px] text-muted-foreground">650 SAMPLES · 95% CI</span>
+          <span className="font-mono text-[9px] text-muted-foreground">650 REPRESENTED FIXTURE SAMPLES · NO CI CALCULATED</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] border-collapse text-left">
