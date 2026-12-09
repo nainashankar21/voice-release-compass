@@ -28,10 +28,17 @@ describe("release gate rules", () => {
     expect(rules.every((rule) => rule.passed)).toBe(true);
   });
 
+  it("passes when candidate p95 TTFA exactly meets the configured limit", () => {
+    const latency = evaluateReleaseGate(sliceSummaries, 610, 610, 1.5).find((rule) => rule.id === "latency");
+    expect(latency?.passed).toBe(true);
+    expect(latency?.actual).toBe(610);
+    expect(latency?.limit).toBe(610);
+  });
+
   it("blocks when 610 ms p95 exceeds a 600 ms limit", () => {
-    const rules = evaluateReleaseGate(sliceSummaries, 610, 600, 1.5);
-    expect(rules.find((rule) => rule.id === "latency")?.passed).toBe(false);
-    expect(rules.find((rule) => rule.id === "latency")?.detail).toContain("10 ms over");
+    const latency = evaluateReleaseGate(sliceSummaries, 610, 600, 1.5).find((rule) => rule.id === "latency");
+    expect(latency?.passed).toBe(false);
+    expect(latency?.detail).toContain("10 ms over");
   });
 
   it("blocks the noisy slice when its +0.8% regression exceeds a 0.5% limit", () => {
