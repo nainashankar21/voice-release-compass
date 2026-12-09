@@ -18,12 +18,12 @@ Explore 12 detailed example probes. Search, filter, and sort cases by WER regres
 The failure-review fields support a lightweight local workflow: categorize a failure, set its review status, optionally assign an owner, add a note, and choose a disposition. The **Simulated Queue** control in the app header opens the current curation queue and lets you remove queued probes.
 
 ### 3. Live Mic Sandbox
-Where supported, use browser speech recognition to compare recognized text with a selected reference prompt. Interim recognition is marked provisional; the score is finalized when the browser supplies final recognition output. A separate simulated voice sample uses a preset transcript and fixture latency without capturing speech.
+Where supported, use browser speech recognition to compare recognized text with a selected reference prompt. Interim recognition is marked provisional. If the browser stops without final output, the last transcript and score remain visible as incomplete—not silently discarded or mislabeled as final. Final WER is shown only when finalized recognition output is received. A separate simulated voice sample uses a preset transcript and fixture latency without capturing speech.
 
 This sandbox evaluates browser recognition output. It does **not** send audio to or evaluate the candidate checkpoint or a David AI model.
 
 ### 4. PM Evals Lens
-Use the product-oriented evaluation view to connect quality signals, release considerations, and example service-level targets. The displayed SLA values are illustrative targets, not measured service performance.
+Use the product-oriented evaluation view to connect quality signals, release considerations, and example service-level targets. This section is explicitly a proposed, illustrative operating model: scorecards, curation batches, training feedback, and release contracts are product concepts, not implemented integrations. The displayed SLA values are illustrative targets, not measured service performance.
 
 ## How to interpret the data
 
