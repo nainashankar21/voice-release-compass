@@ -43,7 +43,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader activeTab={activeTab} onTabChange={setActiveTab} queuedCount={queuedCases.size} />
+      <AppHeader activeTab={activeTab} onTabChange={setActiveTab} queuedCases={queuedCases} onToggleQueued={toggleQueued} />
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div id="workspace-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
           {activeTab === "checkpoint" && (
