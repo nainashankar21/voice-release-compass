@@ -101,7 +101,26 @@ export function EvalRuns({ onInspect }: EvalRunsProps) {
           </div>
         )}
         <p className="border-b px-5 py-2 font-mono text-[9px] text-muted-foreground" aria-live="polite">SHOWING {filteredCases.length} OF {evalCases.length} PROBES</p>
-        <div className="overflow-x-auto">
+        <div className="space-y-2 p-3 md:hidden">
+          {filteredCases.map((item) => {
+            const delta = Math.round((item.candidateWer - item.baselineWer) * 10) / 10;
+            const regression = delta > 0;
+            return (
+              <button key={item.id} type="button" onClick={() => onInspect(item)} className="focus-ring w-full rounded-lg border bg-background p-3 text-left transition-colors hover:border-info/40 hover:bg-info-soft/20">
+                <span className="flex items-start justify-between gap-3">
+                  <span className="min-w-0"><span className="block font-mono text-[9px] font-medium text-info">{item.id} · {item.language}</span><span className="mt-1 block text-[12px] font-semibold">{item.title}</span></span>
+                  <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
+                </span>
+                <span className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-[10px]">
+                  <span className="text-muted-foreground">{sliceLabels[item.slice]} · {item.duration.toFixed(1)}s</span>
+                  <span className={regression ? "font-semibold text-destructive" : "font-semibold text-success"}>{regression ? "Regression" : delta < 0 ? "Improved" : "Stable"} · Δ {delta > 0 ? "+" : ""}{delta.toFixed(1)}% WER</span>
+                </span>
+                <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Candidate WER {item.candidateWer.toFixed(1)}% · TTFA {item.candidateVad + item.candidateInference} ms</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[980px] border-collapse text-left">
             <thead>
               <tr className="border-b bg-background font-mono text-[9px] tracking-[0.08em] text-muted-foreground">
