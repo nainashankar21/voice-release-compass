@@ -82,7 +82,7 @@ export function calculateSampleWeightedWer(
 
 // Keep punctuation-insensitive scoring conservative: hyphens, decimal/grouping separators,
 // email/domain punctuation, and apostrophes stay inside meaningful identifiers.
-const WORD_PATTERN = /[\\p{L}\\p{N}]+(?:[._%+@/-][\\p{L}\\p{N}]+)*(?:['’][\\p{L}]+)?/gu;
+const WORD_PATTERN = /[\p{L}\p{N}]+(?:[._%+@/-][\p{L}\p{N}]+)*(?:['’][\p{L}]+)?/gu;
 
 export function tokenizeWords(value: string): string[] {
   return value.normalize("NFKC").toLocaleLowerCase().match(WORD_PATTERN) ?? [];
@@ -125,3 +125,68 @@ export function diffWords(reference: string, hypothesis: string): DiffPart[] {
   return reversed.reverse();
 }
 
+
+export function calculateWer(reference: string, hypothesis: string): WerResult {
+  const ref = tokenizeWords(reference);
+  const hyp = tokenizeWords(hypothesis);
+  if (ref.length === 0) {
+    return { wer: hyp.length === 0 ? 0 : 100, substitutions: 0, deletions: 0, insertions: hyp.length, referenceWords: 0 };
+  }
+  const rows = ref.length + 1;
+  const cols = hyp.length + 1;
+  const costs: number[][] = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
+  for (let i = 1; i < rows; i += 1) costs[i]![0] = i;
+  for (let j = 1; j < cols; j += 1) costs[0]![j] = j;
+  for (let i = 1; i < rows; i += 1) for (let j = 1; j < cols; j += 1) {
+    costs[i]![j] = Math.min(
+      costs[i - 1]![j - 1]! + (ref[i - 1] === hyp[j - 1] ? 0 : 1),
+      costs[i - 1]![j]! + 1,
+      costs[i]![j - 1]! + 1,
+    );
+  }
+  let substitutions = 0; let deletions = 0; let insertions = 0;
+  let i = ref.length; let j = hyp.length;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && ref[i - 1] === hyp[j - 1] && costs[i]![j] === costs[i - 1]![j - 1]) { i -= 1; j -= 1; }
+    else if (i > 0 && j > 0 && costs[i]![j] === costs[i - 1]![j - 1]! + 1) { substitutions += 1; i -= 1; j -= 1; }
+    else if (i > 0 && (j === 0 || costs[i]![j] === costs[i - 1]![j]! + 1)) { deletions += 1; i -= 1; }
+    else { insertions += 1; j -= 1; }
+  }
+  return {
+    wer: Math.round(((substitutions + deletions + insertions) / ref.length) * 1000) / 10,
+    substitutions, deletions, insertions, referenceWords: ref.length,
+  };
+}
+
+export function evaluateReleaseGate(
+  slices: SliceSummary[], candidateP95: number, maxP95: number, maxRegression: number,
+): GateRuleResult[] {
+  const regressions = slices.map((slice) => ({ slice, regression: slice.candidateWer - slice.baselineWer }))
+    .filter(({ regression }) => regression > maxRegression);
+  const worst = slices.reduce((current, slice) => {
+    const regression = slice.candidateWer - slice.baselineWer;
+    return regression > current.regression ? { slice, regression } : current;
+  }, { slice: slices[0]!, regression: slices[0]!.candidateWer - slices[0]!.baselineWer });
+  return [
+    {
+      id: "latency", label: "Candidate p95 TTFA", passed: candidateP95 <= maxP95,
+      actual: candidateP95, limit: maxP95,
+      detail: candidateP95 <= maxP95
+        ? `${candidateP95} ms is within the ${maxP95} ms limit`
+        : `Candidate p95 TTFA is ${candidateP95} ms — ${candidateP95 - maxP95} ms over the ${maxP95} ms limit`,
+    },
+    {
+      id: "regression", label: "Maximum slice WER regression", passed: regressions.length === 0,
+      actual: Math.round(worst.regression * 10) / 10, limit: maxRegression,
+      detail: regressions.length === 0
+        ? `Worst slice is ${worst.slice.shortName} at +${worst.regression.toFixed(1)}%, within +${maxRegression.toFixed(1)}%`
+        : regressions.map(({ slice, regression }) => `${slice.name}: +${regression.toFixed(1)}% exceeds +${maxRegression.toFixed(1)}% by ${(regression - maxRegression).toFixed(1)}%`).join("; "),
+    },
+  ];
+}
+
+export function formatDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+}
