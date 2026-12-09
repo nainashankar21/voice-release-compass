@@ -6,7 +6,7 @@ import { CheckpointGate } from "@/components/voiceeval/CheckpointGate";
 import { EvalRuns } from "@/components/voiceeval/EvalRuns";
 import { LiveSandbox } from "@/components/voiceeval/LiveSandbox";
 import { TranscriptDrawer } from "@/components/voiceeval/TranscriptDrawer";
-import type { EvalCase } from "@/lib/eval-logic";
+import type { EvalCase, ProbeReview } from "@/lib/eval-logic";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,9 +27,9 @@ function Index() {
   const [maxLatency, setMaxLatency] = useState(650);
   const [maxRegression, setMaxRegression] = useState(1.5);
   const [selectedCase, setSelectedCase] = useState<EvalCase | null>(null);
-  const [queuedCases, setQueuedCases] = useState<Set<string>>(() => new Set());
+  const [queuedCases, setQueuedCases] = useState<Set<string>>(() => new Set());\n  const [reviews, setReviews] = useState<Record<string, ProbeReview>>({});
 
-  const closeDrawer = useCallback(() => setSelectedCase(null), []);
+  const closeDrawer = useCallback(() => setSelectedCase(null), []);\n  const updateReview = useCallback((id: string, review: ProbeReview) => setReviews((current) => ({ ...current, [id]: review })), []);
   const toggleQueued = useCallback((id: string) => {
     setQueuedCases((current) => {
       const next = new Set(current);
@@ -52,7 +52,7 @@ function Index() {
               onMaxRegressionChange={setMaxRegression}
             />
           )}
-          {activeTab === "runs" && <EvalRuns onInspect={setSelectedCase} />}
+          {activeTab === "runs" && <EvalRuns onInspect={setSelectedCase} reviews={reviews} />}
           {activeTab === "sandbox" && <LiveSandbox />}
         </div>
       </main>
