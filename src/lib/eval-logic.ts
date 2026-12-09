@@ -51,6 +51,30 @@ export interface GateRuleResult {
   detail: string;
 }
 
+export function calculateSampleWeightedWer(
+  slices: SliceSummary[],
+  metric: "baselineWer" | "candidateWer",
+): number {
+  if (slices.length === 0) {
+    throw new Error("At least one slice is required to calculate weighted WER.");
+  }
+
+  let totalSamples = 0;
+  let weightedWer = 0;
+  for (const slice of slices) {
+    if (!Number.isFinite(slice.samples) || slice.samples <= 0) {
+      throw new Error("Every slice must have a positive, finite sample count.");
+    }
+    if (!Number.isFinite(slice[metric]) || slice[metric] < 0) {
+      throw new Error("Every slice WER must be a finite, non-negative number.");
+    }
+    totalSamples += slice.samples;
+    weightedWer += slice[metric] * slice.samples;
+  }
+
+  return weightedWer / totalSamples;
+}
+
 const WORD_PATTERN = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu;
 
 export function tokenizeWords(value: string): string[] {
@@ -184,14 +208,14 @@ export function evaluateReleaseGate(
   return [
     {
       id: "latency",
-      label: "Maximum p95 latency",
+      label: "Candidate p95 TTFA",
       passed: candidateP95 <= maxP95,
       actual: candidateP95,
       limit: maxP95,
       detail:
         candidateP95 <= maxP95
           ? `${candidateP95} ms is within the ${maxP95} ms limit`
-          : `Overall p95 is ${candidateP95} ms — ${candidateP95 - maxP95} ms over the ${maxP95} ms limit`,
+          : `Candidate p95 TTFA is ${candidateP95} ms — ${candidateP95 - maxP95} ms over the ${maxP95} ms limit`,
     },
     {
       id: "regression",
