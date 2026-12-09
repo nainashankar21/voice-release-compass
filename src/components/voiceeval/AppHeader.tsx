@@ -35,19 +35,15 @@ export function AppHeader({ activeTab, onTabChange, queuedCount }: AppHeaderProp
           </div>
 
           <div className="order-3 flex w-full items-center gap-2 pb-1 sm:order-none sm:w-auto sm:pb-0">
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 sm:flex-none">
+            <div role="group" aria-label="Candidate checkpoint" className="flex min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 sm:flex-none">
               <span className="hidden font-mono text-[9px] font-medium tracking-wider text-muted-foreground md:inline">CANDIDATE</span>
-              <select aria-label="Candidate model" defaultValue={CANDIDATE} className="focus-ring min-w-0 flex-1 cursor-pointer bg-transparent font-mono text-[11px] font-medium sm:w-[92px]">
-                <option value={CANDIDATE}>{CANDIDATE}</option>
-              </select>
-            </label>
+              <span className="min-w-0 flex-1 font-mono text-[11px] font-medium sm:w-[92px]">{CANDIDATE}</span>
+            </div>
             <GitCompareArrows className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 sm:flex-none">
+            <div role="group" aria-label="Baseline checkpoint" className="flex min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 sm:flex-none">
               <span className="hidden font-mono text-[9px] font-medium tracking-wider text-muted-foreground md:inline">BASELINE</span>
-              <select aria-label="Baseline model" defaultValue={BASELINE} className="focus-ring min-w-0 flex-1 cursor-pointer bg-transparent font-mono text-[11px] font-medium sm:w-[92px]">
-                <option value={BASELINE}>{BASELINE}</option>
-              </select>
-            </label>
+              <span className="min-w-0 flex-1 font-mono text-[11px] font-medium sm:w-[92px]">{BASELINE}</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2" title="Test cases queued for training curation">
